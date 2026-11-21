@@ -1,0 +1,13 @@
+# Ignore original files with special characters (copies already in assets/)
+Vídeo sin título (1).mp4
+WhatsApp Image 2026-09-21 at 19.17.37.jpeg
+
+# System files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Temp files
+*.tmp
+*.log
+cv_text.txt
