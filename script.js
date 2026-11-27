@@ -5,10 +5,11 @@
  * - Homepage Video Player with custom controls & preview image
  * - Smooth navigation & active section highlighting
  * - Floating Back to Top button
- * - Conversational AI Chatbot with friendly suggested questions
+ * - Bilingual RAG-inspired AI Chatbot grounded strictly in CV_Marina_Mateos.pdf
  * - CV preview modal & direct download
  * - Interactive project showcase with case studies
  * - Live Darwin, NT (ACST) clock
+ * - Cute section-aware custom cursors for desktop
  */
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -21,6 +22,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initChatbot();
   initContactForm();
   initDarwinTime();
+  initCustomCursors();
 });
 
 /* ==========================================================================
@@ -66,7 +68,7 @@ function initScrollAnimations() {
     if (expSection && expProgressLine) {
       const rect = expSection.getBoundingClientRect();
       const windowHeight = window.innerHeight;
-      
+
       if (rect.top < windowHeight && rect.bottom > 0) {
         const totalHeight = rect.height;
         const visibleProgress = Math.min(Math.max((windowHeight * 0.7 - rect.top) / totalHeight, 0), 1);
@@ -103,11 +105,11 @@ function initNavigation() {
     anchor.addEventListener('click', function(e) {
       const targetId = this.getAttribute('href');
       if (targetId === '#') return;
-      
+
       const targetElement = document.querySelector(targetId);
       if (targetElement) {
         e.preventDefault();
-        const headerOffset = 90;
+        const headerOffset = 82;
         const elementPosition = targetElement.getBoundingClientRect().top;
         const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
 
@@ -229,7 +231,7 @@ function initVideoPlayer() {
 
       viewPhoto?.classList.add('active');
       viewVideo?.classList.remove('active');
-      
+
       // Pause video when switching to photo
       if (video && !video.paused) {
         video.pause();
@@ -372,7 +374,7 @@ function initCvModals() {
   const cvModal = document.getElementById('cv-modal');
   const cvModalCloseBtn = document.getElementById('cv-modal-close-btn');
   const cvModalBackdrop = document.getElementById('cv-modal-close-backdrop');
-  
+
   const triggerIds = [
     'nav-preview-cv-btn',
     'hero-preview-cv-btn',
@@ -626,81 +628,273 @@ function initProjectShowcase() {
 }
 
 /* ==========================================================================
-   7. CHATBOT: ASK MARINA AI (CONCISE, FRIENDLY & FACTUAL)
+   7. CHATBOT: ASK MARINA AI — RAG-grounded Bilingual Assistant (EN / ES)
+   Grounded strictly in CV_Marina_Mateos.pdf & Asistente_Virtual_Marina_Mateos_RAG.pdf
    ========================================================================== */
-const MARINA_KNOWLEDGE_BASE = [
+const MARINA_RAG_CHUNKS = [
   {
-    keywords: ['tell me about marina', 'who is', 'about marina', 'profile', 'summary', 'overview', 'marina mateos'],
-    response: `<strong>Marina Mateos</strong> is a Marketing &amp; CRM Specialist based in <strong>Darwin, NT, Australia</strong>.
-    <br><br>• <strong>Current Role:</strong> Digital Marketing &amp; CRM at <strong>IVECO Group</strong>.
-    <br>• <strong>Dual Foundation:</strong> Bachelor's in Marketing &amp; Data Science qualification from ESIC University (Madrid).
-    <br>• <strong>International Study:</strong> Erasmus+ scholarship at <strong>Edith Cowan University</strong> (Perth, Australia).
-    <br>• <strong>Core Strengths:</strong> Blending campaign creativity with CRM workflows, dealer training, and Power BI/SQL data analytics.`
+    id: 'greeting',
+    keywords: ['hello', 'hi', 'hey', 'good morning', 'good afternoon', 'hola', 'buenas', 'buenos dias', 'buenas tardes', 'saludos'],
+    en: `Hi! 👋 I'm Marina's virtual assistant. Ask me anything about her experience at <strong>IVECO Group</strong>, <strong>AD Education</strong>, or <strong>Carrefour</strong>, her studies at <strong>ESIC</strong> and <strong>Perth (ECU)</strong>, or her tools like <strong>Power BI, SQL &amp; Python</strong>!`,
+    es: `¡Hola! 👋 Soy el asistente virtual de Marina. Puedes preguntarme sobre su experiencia en <strong>IVECO Group</strong>, <strong>AD Education</strong> o <strong>Carrefour</strong>, sus estudios en <strong>ESIC</strong> y <strong>Perth (ECU)</strong>, o sus herramientas como <strong>Power BI, SQL y Python</strong>.`
   },
   {
-    keywords: ['marketing experience', 'what marketing', 'campaign', 'experience', 'background', 'career'],
-    response: `Marina has solid cross-industry marketing and CRM experience:
-    <br><br>1. <strong>IVECO Group (Jun 2026 – Present):</strong> Digital Marketing &amp; CRM, dealer network training, data governance, and Power BI KPI dashboards.
-    <br>2. <strong>AD Education (Feb 2026 – May 2026):</strong> HubSpot email campaigns, copywriting, and event promotion for <em>CES Photography Exhibition 2026</em>, <em>The Next You Vol. II</em>, and <em>Clase Zero</em>.
-    <br>3. <strong>Carrefour Spain (Sep 2025 – Feb 2026):</strong> Category Manager Intern (Dairy), pricing models, inventory demand forecasting, SQL &amp; Python analysis.
-    <br>4. <strong>Freelance Content Creator (Apr 2025 – Present):</strong> Audience-focused digital content and bespoke brand messaging.
-    <br>5. <strong>LuzDosTres (Sep 2023 – Dec 2023):</strong> Face-to-face consumer brand activation and qualified lead generation.`
+    id: 'thanks',
+    keywords: ['thank you', 'thanks', 'thx', 'gracias', 'muchas gracias', 'genial', 'perfecto', 'awesome', 'great'],
+    en: `You're welcome! 🌸 Feel free to ask anything else about Marina's background, or reach her directly via the Contact section if you'd like to connect.`,
+    es: `¡De nada! 🌸 Si tienes cualquier otra pregunta sobre la trayectoria de Marina, dime sin problema, o puedes escribirle directamente desde la sección de Contacto.`
   },
   {
-    keywords: ['data tools', 'tools', 'software', 'technology', 'power bi', 'sql', 'python', 'excel', 'bi'],
-    response: `Marina applies quantitative tools to support data-informed decisions:
-    <br><br>• <strong>Business Intelligence &amp; Dashboards:</strong> Power BI (KPI dashboards, dealer reporting)
-    <br>• <strong>Data Extraction &amp; Querying:</strong> SQL &amp; Python
-    <br>• <strong>Modeling &amp; Analytics:</strong> Advanced Excel (MOS Certified)
-    <br>• <strong>CRM &amp; Automation:</strong> HubSpot, CRM workflows &amp; database segmentation
-    <br>• <strong>Cloud:</strong> Microsoft Azure Fundamentals (AZ-900 Certified)`
+    id: 'profile',
+    keywords: ['tell me about marina', 'who is marina', 'about marina', 'profile', 'summary', 'overview', 'marina mateos', 'introduce', 'quien es marina', 'hablame de marina', 'resumen', 'perfil profesional', 'sobre marina'],
+    en: `<strong>Marina Mateos</strong> is a <strong>Marketing &amp; CRM professional</strong> based in <strong>Darwin, NT</strong>.<br><br>
+    • <strong>Current Role:</strong> Digital Marketing &amp; CRM at <strong>IVECO Group</strong> (Jun 2026–present per CV).<br>
+    • <strong>Experience sectors:</strong> Automotive (IVECO), education (AD Education), retail (Carrefour Spain), freelance content creation, and field promotions (LuzDosTres).<br>
+    • <strong>Education:</strong> Bachelor's Degree in Marketing &amp; Higher-Level Qualification in Data Science (ESIC University, 2022–2026), plus an Erasmus+ exchange in <strong>Perth, Australia</strong> (2025).<br>
+    • <strong>Approach:</strong> Commercially minded, relationship-focused, and hands-on, combining campaign creativity with CRM workflows and Power BI/data analysis.`,
+    es: `<strong>Marina Mateos</strong> es una profesional de <strong>Marketing y CRM</strong> ubicada en <strong>Darwin, NT (Australia)</strong>.<br><br>
+    • <strong>Puesto actual:</strong> Digital Marketing &amp; CRM en <strong>IVECO Group</strong> (junio 2026–actualidad según su CV).<br>
+    • <strong>Sectores de experiencia:</strong> Automoción (IVECO), educación (AD Education), retail (Carrefour España), creación de contenido freelance y promoción de marca (LuzDosTres).<br>
+    • <strong>Formación:</strong> Grado en Marketing y cualificación de nivel superior en Data Science en <strong>ESIC University</strong> (2022–2026), más un intercambio Erasmus+ en <strong>Perth, Australia</strong> (2025).<br>
+    • <strong>Enfoque:</strong> Comercial, orientado a las relaciones y práctico, combinando campañas creativas, CRM y análisis de datos con Power BI.`
   },
   {
-    keywords: ['iveco', 'dealer', 'dealership', 'commercial vehicles', 'current role'],
-    response: `At <strong>IVECO Group</strong> (Jun 2026 – Present), Marina drives <strong>Digital Marketing &amp; CRM</strong>:
-    <br><br>• Delivers hands-on CRM training across the commercial vehicle dealership network.
-    <br>• Audits customer databases to monitor data quality, hygiene, and compliance.
-    <br>• Builds and maintains interactive <strong>Power BI dashboards</strong> tracking commercial marketing KPIs.
-    <br>• Creates digital campaign content supporting brand visibility and customer retention.`
+    id: 'iveco',
+    keywords: ['iveco', 'dealer', 'dealership', 'concesionarios', 'commercial vehicles', 'current role', 'current job', 'logros', 'achievements', 'puesto actual', 'trabaja ahora'],
+    en: `At <strong>IVECO Group</strong> (Jun 2026–present per CV), Marina works in <strong>Digital Marketing &amp; CRM</strong>:<br><br>
+    • Delivers <strong>CRM training</strong> to the dealership network to support consistent workflows, customer records, and follow-up.<br>
+    • Analyses CRM and customer data, monitoring <strong>data quality and compliance</strong> and identifying gaps and opportunities across the network.<br>
+    • Builds and maintains <strong>Power BI dashboards</strong> to track KPIs and improve reporting visibility.<br>
+    • Contributes to <strong>digital marketing campaigns</strong> and customer communications to support brand visibility and engagement, reviewing campaign performance for improvement opportunities.<br><br>
+    <em>Note: The CV documents her responsibilities and contributions, but does not state quantified business metrics (such as % growth or ROI).</em>`,
+    es: `En <strong>IVECO Group</strong> (junio 2026–actualidad según el CV), Marina trabaja en <strong>Digital Marketing &amp; CRM</strong>:<br><br>
+    • Imparte <strong>formación CRM</strong> a la red de concesionarios para apoyar el uso de flujos de trabajo y el mantenimiento consistente de registros y seguimientos.<br>
+    • Analiza datos CRM y de clientes, supervisa la <strong>calidad y el cumplimiento de datos</strong> e identifica brechas y oportunidades en la red.<br>
+    • Crea y mantiene <strong>paneles en Power BI</strong> para seguir KPIs y mejorar la visibilidad de los informes.<br>
+    • Contribuye a <strong>campañas digitales</strong> y comunicaciones con clientes, revisando el rendimiento para detectar mejoras en alcance, engagement y leads.<br><br>
+    <em>Nota: El CV describe sus responsabilidades y contribuciones, pero no incluye métricas cuantificadas de resultados (como porcentajes o ROI).</em>`
   },
   {
-    keywords: ['perth', 'australia', 'edith cowan', 'ecu', 'erasmus', 'western australia'],
-    response: `Marina completed an academic exchange in <strong>Perth, Western Australia (2025)</strong> through the <strong>Erasmus+ Exchange Scholarship</strong> at <strong>Edith Cowan University (ECU)</strong>.
-    <br><br>• <strong>Key Focus:</strong> High-stakes negotiation, international project management, and cross-cultural organizational leadership.
-    <br>• <strong>Language:</strong> Certified English C2 Mastery (TOEFL iBT).
-    <br>• She is currently based in <strong>Darwin, Northern Territory, Australia</strong>, with a global mindset connecting European and Australian markets.`
+    id: 'ad-education',
+    keywords: ['ad education', 'photography exhibition', 'ces photography', 'next you', 'clase zero', 'hubspot', 'email campaigns', 'eventos', 'exposiciones'],
+    en: `At <strong>AD Education</strong> (Feb–May 2026) as Marketing &amp; CRM Intern, Marina:<br><br>
+    • Built <strong>segmented contact lists</strong> and supported <strong>HubSpot email campaigns</strong>, CRM communications, lead generation, and event follow-up.<br>
+    • Supported social media content, copywriting, and event promotion for <em>CES Photography Exhibition 2026</em>, <em>The Next You Vol. II</em>, and <em>Clase Zero 2026</em>.<br>
+    • Assisted with paid-media monitoring, lead tracking, and performance reporting to identify optimisation opportunities.`,
+    es: `En <strong>AD Education</strong> (febrero–mayo 2026) como Marketing &amp; CRM Intern, Marina:<br><br>
+    • Creó <strong>listas de contactos segmentadas</strong> y apoyó campañas de email en <strong>HubSpot</strong>, comunicaciones CRM, generación de leads y seguimiento de eventos.<br>
+    • Apoyó contenidos para redes sociales, copywriting y promoción de eventos para <em>CES Photography Exhibition 2026</em>, <em>The Next You Vol. II</em> y <em>Clase Zero 2026</em>.<br>
+    • Colaboró en el seguimiento de paid media, control de leads e informes de rendimiento para detectar oportunidades de optimización.`
   },
   {
-    keywords: ['contact', 'email', 'linkedin', 'reach', 'message', 'hire', 'locate', 'location', 'darwin'],
-    response: `You can connect with Marina directly:
-    <br><br>• 📍 <strong>Location:</strong> Darwin, Northern Territory, Australia (ACST Timezone)
-    <br>• ✉️ <strong>Email:</strong> <a href="mailto:marinamatlop@gmail.com" style="color: var(--accent-pink); font-weight: 700;">marinamatlop@gmail.com</a>
-    <br>• 🔗 <strong>LinkedIn:</strong> <a href="https://www.linkedin.com/in/marina-mateos-369342293" target="_blank" rel="noopener" style="color: var(--accent-pink); font-weight: 700;">linkedin.com/in/marina-mateos-369342293</a>`
+    id: 'carrefour',
+    keywords: ['carrefour', 'category manager', 'dairy', 'lacteos', 'retail', 'supermarket', 'stock', 'inventory', 'inventario', 'demand forecasting', 'prevision', 'assortment', 'surtido'],
+    en: `At <strong>Carrefour Spain</strong> (Sep 2025–Feb 2026) as Category Manager Intern (Dairy), Marina:<br><br>
+    • Analysed sales, pricing, inventory, and product performance using <strong>Excel, SQL, and Python</strong> to identify trends and growth opportunities.<br>
+    • Supported category dashboards and KPI reporting, demand forecasting, stock optimisation, and assortment decisions.<br>
+    • Contributed to promotion planning, supplier performance monitoring, and competitor and market research.<br><br>
+    <em>The CV documents these functions without stating quantified business results.</em>`,
+    es: `En <strong>Carrefour España</strong> (septiembre 2025–febrero 2026) como Category Manager Intern (Lácteos), Marina:<br><br>
+    • Analizó ventas, precios, inventario y rendimiento de productos con <strong>Excel, SQL y Python</strong> para detectar tendencias y oportunidades.<br>
+    • Apoyó paneles de categoría, informes KPI, previsión de demanda, optimización de stock y decisiones de surtido.<br>
+    • Contribuyó a la planificación promocional, seguimiento de proveedores e investigación de mercado y competencia.<br><br>
+    <em>El CV describe estas funciones sin incluir cifras de resultados cuantificados.</em>`
   },
   {
-    keywords: ['education', 'degree', 'study', 'university', 'esic', 'eude', 'bachelor'],
-    response: `Marina's verified academic qualifications:
-    <br><br>• <strong>Bachelor’s Degree in Marketing:</strong> ESIC University, Madrid (2022–2026)
-    <br>• <strong>Higher-Level Qualification in Data Science:</strong> ESIC University (2026)
-    <br>• <strong>Erasmus+ Exchange Scholarship:</strong> Edith Cowan University, Perth, Australia (2025)
-    <br>• <strong>Specialisation Diplomas:</strong> EUDE Business School (Digital Communication &amp; Social Media; Cybersecurity &amp; CX, 2026)`
+    id: 'freelance',
+    keywords: ['freelance', 'content creator', 'independent', 'creadora de contenido', 'autonoma', 'briefing', 'brief'],
+    en: `As an independent <strong>Freelance Content Creator</strong> (Apr 2025–present per CV), Marina creates audience-focused digital content and adapts messaging and creative execution to each client brief.`,
+    es: `Como <strong>Freelance Content Creator</strong> independiente (abril 2025–actualidad según el CV), Marina crea contenido digital orientado a la audiencia y adapta el mensaje y la ejecución creativa al briefing de cada cliente.`
   },
   {
-    keywords: ['languages', 'speak', 'english', 'spanish', 'french', 'portuguese', 'galician', 'polyglot'],
-    response: `Marina speaks <strong>5 languages</strong>:
-    <br><br>• <strong>Spanish:</strong> Native
-    <br>• <strong>Galician:</strong> Native
-    <br>• <strong>English:</strong> C2 Mastery (TOEFL iBT certified, studied in Australia)
-    <br>• <strong>Portuguese:</strong> B2 Independent
-    <br>• <strong>French:</strong> B1 Intermediate`
+    id: 'luzdostres',
+    keywords: ['luzdostres', 'luz dos tres', 'promotions', 'face-to-face', 'presencial', 'field marketing'],
+    en: `At <strong>LuzDosTres</strong> (Sep–Dec 2023) as Promotions Intern, Marina delivered face-to-face brand promotion, engaged prospective customers, generated leads, and coordinated qualified-lead follow-up with the sales team.`,
+    es: `En <strong>LuzDosTres</strong> (septiembre–diciembre 2023) como Promotions Intern, Marina realizó promoción presencial de marca, interactuó con clientes potenciales, generó leads y coordinó el seguimiento de leads cualificados con el equipo comercial.`
   },
   {
-    keywords: ['certifications', 'azure', 'az-900', 'microsoft', 'lvmh', 'toefl', 'mos'],
-    response: `Marina holds 4 verified certifications:
-    <br><br>• <strong>Microsoft Azure Fundamentals (AZ-900)</strong>
-    <br>• <strong>Microsoft Office Specialist Certificate</strong> (Advanced Excel)
-    <br>• <strong>Inside LVMH Branding Certificate</strong>
-    <br>• <strong>TOEFL iBT</strong> (English C2 Proficient)`
+    id: 'all-experience',
+    keywords: ['marketing experience', 'what marketing', 'career', 'work history', 'professional experience', 'experiencia', 'trayectoria', 'trabajos', 'puestos', 'empresas'],
+    en: `Marina's CV documents experience across five roles since September 2023:<br><br>
+    1. <strong>IVECO Group</strong> — Digital Marketing &amp; CRM (Jun 2026–present)<br>
+    2. <strong>AD Education</strong> — Marketing &amp; CRM Intern (Feb–May 2026)<br>
+    3. <strong>Carrefour Spain</strong> — Category Manager Intern, Dairy (Sep 2025–Feb 2026)<br>
+    4. <strong>Independent</strong> — Freelance Content Creator (Apr 2025–present)<br>
+    5. <strong>LuzDosTres</strong> — Promotions Intern (Sep–Dec 2023)<br><br>
+    <em>Note: Some periods overlap, so it is more accurate to review her responsibilities and dates than to sum them as full-time equivalent years.</em>`,
+    es: `El CV de Marina recoge cinco experiencias desde septiembre de 2023:<br><br>
+    1. <strong>IVECO Group</strong> — Digital Marketing &amp; CRM (junio 2026–actualidad)<br>
+    2. <strong>AD Education</strong> — Marketing &amp; CRM Intern (febrero–mayo 2026)<br>
+    3. <strong>Carrefour España</strong> — Category Manager Intern, Dairy (septiembre 2025–febrero 2026)<br>
+    4. <strong>Independiente</strong> — Freelance Content Creator (abril 2025–actualidad)<br>
+    5. <strong>LuzDosTres</strong> — Promotions Intern (septiembre–diciembre 2023)<br><br>
+    <em>Nota: Algunos periodos se solapan, por lo que es más preciso resumir sus funciones y fechas que sumarlos como años equivalentes a tiempo completo.</em>`
+  },
+  {
+    id: 'python',
+    keywords: ['python', 'cuanto sabe de python', 'sabe python', 'programacion', 'programming'],
+    en: `The CV confirms that Marina used <strong>Python</strong> at <strong>Carrefour Spain</strong> to analyse sales, pricing, inventory, and product performance.<br><br>
+    <em>It does not specify a formal proficiency level, so it cannot be claimed that she is an expert programmer without confirming with her.</em>`,
+    es: `El CV confirma que Marina utilizó <strong>Python</strong> en <strong>Carrefour España</strong> para analizar ventas, precios, inventario y rendimiento de productos.<br><br>
+    <em>No especifica su nivel formal de dominio, por lo que no permite afirmar un nivel experto sin confirmarlo con ella.</em>`
+  },
+  {
+    id: 'powerbi',
+    keywords: ['power bi', 'powerbi', 'dashboards', 'paneles', 'kpi', 'reporting', 'business intelligence'],
+    en: `At <strong>IVECO Group</strong>, Marina builds and maintains <strong>Power BI dashboards</strong> to track KPIs and improve reporting visibility. She also supported category dashboards and KPI reporting at <strong>Carrefour Spain</strong>.<br><br>
+    <em>This is documented hands-on experience; the CV does not specify a formal proficiency level.</em>`,
+    es: `En <strong>IVECO Group</strong>, Marina crea y mantiene <strong>paneles Power BI</strong> para seguir KPIs y dar visibilidad a los informes. También apoyó paneles de categoría e informes KPI en <strong>Carrefour España</strong>.<br><br>
+    <em>Es experiencia práctica documentada; el CV no indica un nivel formal de dominio.</em>`
+  },
+  {
+    id: 'sql',
+    keywords: ['sql', 'database', 'bases de datos', 'querying', 'consultas'],
+    en: `Marina used <strong>SQL</strong> at <strong>Carrefour Spain</strong> to analyse sales, pricing, inventory, and product performance.<br><br>
+    <em>The CV confirms practical use in retail analysis, without specifying a formal proficiency level.</em>`,
+    es: `Marina utilizó <strong>SQL</strong> en <strong>Carrefour España</strong> para analizar ventas, precios, inventario y rendimiento de productos.<br><br>
+    <em>El CV confirma su uso práctico, sin detallar un nivel formal de dominio.</em>`
+  },
+  {
+    id: 'excel',
+    keywords: ['excel', 'mos', 'microsoft office specialist', 'hojas de calculo'],
+    en: `Marina holds the <strong>Microsoft Office Specialist Certificate</strong> and used <strong>Excel</strong> at <strong>Carrefour Spain</strong> to analyse sales, pricing, inventory, and product performance.`,
+    es: `Marina cuenta con el certificado <strong>Microsoft Office Specialist</strong> y utilizó <strong>Excel</strong> en <strong>Carrefour España</strong> para analizar ventas, precios, inventario y rendimiento de productos.`
+  },
+  {
+    id: 'data-tools',
+    keywords: ['data tools', 'tools', 'software', 'herramientas', 'tecnologias', 'stack', 'programas'],
+    en: `Documented tools and platforms in Marina's CV:<br><br>
+    • <strong>BI &amp; Reporting:</strong> Power BI (dashboards &amp; KPIs at IVECO)<br>
+    • <strong>Data Analysis:</strong> Excel, SQL &amp; Python (used at Carrefour)<br>
+    • <strong>CRM &amp; Email:</strong> HubSpot (email campaigns &amp; segmentation at AD Education) + dealer CRM workflows at IVECO<br>
+    • <strong>Cloud:</strong> Microsoft Azure Fundamentals (AZ-900 certification)<br><br>
+    <em>Note: Using these tools in her roles does not by itself define an advanced/expert certification level unless stated.</em>`,
+    es: `Herramientas documentadas en el CV de Marina:<br><br>
+    • <strong>BI y Reporting:</strong> Power BI (paneles e informes KPI en IVECO)<br>
+    • <strong>Análisis de datos:</strong> Excel, SQL y Python (usados en Carrefour)<br>
+    • <strong>CRM y Email:</strong> HubSpot (campañas y segmentación en AD Education) y flujos CRM en IVECO<br>
+    • <strong>Cloud:</strong> Certificación Microsoft Azure Fundamentals (AZ-900)<br><br>
+    <em>Nota: El CV documenta el uso práctico de estas herramientas, sin especificar niveles formales de dominio.</em>`
+  },
+  {
+    id: 'crm',
+    keywords: ['crm', 'customer relationship', 'segmentacion', 'segmentation', 'lead follow', 'seguimiento de leads', 'concesionarios'],
+    en: `Yes — Marina has documented CRM experience across two roles:<br><br>
+    • <strong>IVECO Group:</strong> Delivers CRM training to the dealership network, analyses customer data, and monitors data quality and compliance.<br>
+    • <strong>AD Education:</strong> Built segmented contact lists, supported HubSpot email campaigns, CRM communications, lead generation, and event follow-up.`,
+    es: `Sí. Marina tiene experiencia documentada en CRM en dos empresas:<br><br>
+    • <strong>IVECO Group:</strong> Imparte formación CRM a la red de concesionarios, analiza datos de clientes y supervisa la calidad y el cumplimiento de los registros.<br>
+    • <strong>AD Education:</strong> Creó listas de contactos segmentadas y apoyó campañas de email en HubSpot, comunicaciones CRM, generación de leads y seguimiento de eventos.`
+  },
+  {
+    id: 'education',
+    keywords: ['education', 'degree', 'study', 'studied', 'university', 'esic', 'eude', 'estudios', 'estudiado', 'carrera', 'universidad', 'formacion', 'diploma', 'data science'],
+    en: `Marina's education and professional development (per CV):<br><br>
+    • <strong>Bachelor's Degree in Marketing</strong> — ESIC University, Madrid (2022–2026, completed)<br>
+    • <strong>Higher-Level Qualification in Data Science</strong> — ESIC University (completed 2026; kept with original CV title as formal equivalence is not specified)<br>
+    • <strong>Erasmus+ Exchange Scholarship</strong> — Edith Cowan University, Perth (2025; Negotiation, Project Management &amp; Organisational Behaviour)<br>
+    • <strong>Cybersecurity &amp; Customer Experience (CX) Specialisation Diploma</strong> — EUDE Business School (Jun–Sep 2026, completed per CV)<br>
+    • <strong>Digital Communication &amp; Social Media Specialisation Diploma</strong> — EUDE Business School (Sep–Dec 2026, in progress per CV)`,
+    es: `Formación y desarrollo profesional de Marina (según su CV):<br><br>
+    • <strong>Bachelor's Degree in Marketing</strong> — ESIC University, Madrid (2022–2026, completado)<br>
+    • <strong>Higher-Level Qualification in Data Science</strong> — ESIC University (completada en 2026; el CV la recoge con esta denominación original sin equipararla a un grado universitario)<br>
+    • <strong>Beca de intercambio Erasmus+</strong> — Edith Cowan University, Perth (2025; Negotiation, Project Management y Organisational Behaviour)<br>
+    • <strong>Diploma de Especialización en Ciberseguridad y Experiencia de Cliente (CX)</strong> — EUDE Business School (jun–sep 2026, completado según el CV)<br>
+    • <strong>Diploma de Especialización en Comunicación Digital y Redes Sociales</strong> — EUDE Business School (sep–dic 2026, en curso según el CV)`
+  },
+  {
+    id: 'perth',
+    keywords: ['perth', 'australia', 'edith cowan', 'ecu', 'erasmus', 'western australia', 'intercambio', 'exchange'],
+    en: `In <strong>2025</strong>, Marina completed an <strong>Erasmus+ Exchange Scholarship</strong> at <strong>Edith Cowan University (ECU)</strong> in <strong>Perth, Western Australia</strong>.<br><br>
+    • <strong>Subjects indicated in CV:</strong> Negotiation, Project Management, and Organisational Behaviour.<br>
+    • She is also currently located in <strong>Darwin, NT, Australia</strong>.`,
+    es: `En <strong>2025</strong>, Marina realizó un intercambio con beca <strong>Erasmus+</strong> en <strong>Edith Cowan University (ECU)</strong>, en <strong>Perth, Australia Occidental</strong>.<br><br>
+    • <strong>Asignaturas indicadas en el CV:</strong> Negotiation (negociación), Project Management (gestión de proyectos) y Organisational Behaviour (comportamiento organizacional).<br>
+    • Además, su ubicación actual indicada en el CV es <strong>Darwin, NT (Australia)</strong>.`
+  },
+  {
+    id: 'languages',
+    keywords: ['languages', 'speak', 'english', 'spanish', 'french', 'portuguese', 'galician', 'idiomas', 'habla', 'ingles', 'espanol', 'gallego', 'portugues', 'frances', 'toefl'],
+    en: `According to her CV, Marina speaks <strong>5 languages</strong>:<br><br>
+    • <strong>Spanish:</strong> Native<br>
+    • <strong>Galician:</strong> Native<br>
+    • <strong>English:</strong> C2 (TOEFL iBT listed; numeric score not stated in CV)<br>
+    • <strong>Portuguese:</strong> B2<br>
+    • <strong>French:</strong> B1`,
+    es: `Según su CV, Marina habla <strong>5 idiomas</strong>:<br><br>
+    • <strong>Español:</strong> Nativo<br>
+    • <strong>Gallego:</strong> Nativo<br>
+    • <strong>Inglés:</strong> C2 (menciona TOEFL iBT, aunque el CV no incluye la puntuación)<br>
+    • <strong>Portugués:</strong> B2<br>
+    • <strong>Francés:</strong> B1`
+  },
+  {
+    id: 'certifications',
+    keywords: ['certifications', 'certificates', 'certificaciones', 'certificados', 'azure', 'az-900', 'lvmh', 'toefl'],
+    en: `Certifications listed in Marina's CV:<br><br>
+    • <strong>Microsoft Azure Fundamentals (AZ-900)</strong><br>
+    • <strong>Microsoft Office Specialist Certificate</strong><br>
+    • <strong>Inside LVMH Branding Certificate</strong><br>
+    • <strong>TOEFL iBT</strong> (score not stated in CV)`,
+    es: `Certificaciones incluidas en el CV de Marina:<br><br>
+    • <strong>Microsoft Azure Fundamentals (AZ-900)</strong><br>
+    • <strong>Microsoft Office Specialist Certificate</strong><br>
+    • <strong>Inside LVMH Branding Certificate</strong><br>
+    • <strong>TOEFL iBT</strong> (el CV no detalla la puntuación)`
+  },
+  {
+    id: 'skills',
+    keywords: ['skills', 'competencies', 'habilidades', 'competencias', 'what can she do', 'strengths', 'que sabe hacer'],
+    en: `Core skills highlighted in Marina's CV:<br><br>
+    • Campaign planning and execution<br>
+    • CRM database segmentation &amp; dealer network CRM training<br>
+    • Lead generation, follow-up &amp; customer relationship retention<br>
+    • Digital marketing, social media, brand promotion &amp; events<br>
+    • Data analysis, quality and compliance monitoring<br>
+    • Power BI dashboards, KPI reporting &amp; campaign optimisation`,
+    es: `Competencias clave destacadas en el CV de Marina:<br><br>
+    • Planificación y ejecución de campañas<br>
+    • Segmentación de bases de datos CRM y formación CRM a concesionarios<br>
+    • Generación y seguimiento de leads, relación y retención de clientes<br>
+    • Marketing digital, redes sociales, promoción de marca y eventos<br>
+    • Análisis, calidad y cumplimiento de datos<br>
+    • Paneles Power BI, informes KPI y medición/optimización de campañas`
+  },
+  {
+    id: 'fit-inference',
+    keywords: ['fit', 'suitable', 'interesar', 'interesaria', 'encajar', 'encaje', 'puesto', 'analitica de marketing', 'marketing analytics', 'customer experience', 'cx', 'career goals'],
+    en: `<strong>Inference based on her CV:</strong> Because of her background in Marketing and Data Science, combined with hands-on CRM, Power BI KPI reporting, SQL/Python analysis, and a CX specialisation, it is reasonable to infer that Marina could fit well in <strong>Digital Marketing, CRM, Marketing Analytics, Reporting, or Customer Experience</strong> roles.<br><br>
+    <em>However, this is an inference from her CV — her personal career preferences and specific role fit should be confirmed directly with Marina.</em>`,
+    es: `<strong>Inferencia basada en su CV:</strong> Por su formación en Marketing y Data Science, junto con su experiencia práctica en CRM, paneles Power BI, análisis con SQL/Python y su especialización en CX, parece razonable que pueda interesarle o encajar en puestos de <strong>Marketing Digital, CRM, Analítica de Marketing, Reporting o Experiencia de Cliente</strong>.<br><br>
+    <em>Esto es una interpretación prudente a partir de su trayectoria; su interés personal concreto habría que confirmarlo directamente con Marina.</em>`
+  },
+  {
+    id: 'years-experience',
+    keywords: ['years of experience', 'how many years', 'anos de experiencia', 'cuantos anos', 'tiempo de experiencia'],
+    en: `Marina's CV records roles starting from <strong>September 2023</strong>, including freelance work from April 2025 and her current role at IVECO Group from June 2026.<br><br>
+    Because several periods overlap, it is more accurate to review her individual roles and dates than to sum them into equivalent full-time years.`,
+    es: `El CV recoge experiencias desde <strong>septiembre de 2023</strong>, además de trabajo freelance desde abril de 2025 y su puesto en IVECO Group desde junio de 2026.<br><br>
+    Como varios periodos se solapan, es más preciso revisar sus funciones y fechas que sumar todo como experiencia equivalente a tiempo completo.`
+  },
+  {
+    id: 'unknowns',
+    keywords: ['available', 'availability', 'disponible', 'disponibilidad', 'empezar', 'start', 'relocate', 'mudaria', 'mudarse', 'salary', 'salario', 'sueldo', 'visa', 'work authorization', 'permiso de trabajo', 'phone', 'telefono', 'address', 'direccion'],
+    en: `The CV does <strong>not</strong> specify Marina's availability, start date, salary expectations, relocation preferences, work authorisation, phone number, or street address.<br><br>
+    What the CV confirms is that she is currently listed in <strong>Darwin, NT</strong> and in a role at <strong>IVECO Group</strong> (Jun 2026–present). Please contact Marina directly at <a href="mailto:marinamatlop@gmail.com" style="color: var(--accent-pink); font-weight: 700;">marinamatlop@gmail.com</a> to confirm these details.`,
+    es: `El CV <strong>no especifica</strong> disponibilidad, fecha de incorporación, salario objetivo, disposición a mudarse, autorización de trabajo, teléfono ni dirección postal.<br><br>
+    Lo que sí confirma es su ubicación indicada en <strong>Darwin, NT</strong> y su puesto en <strong>IVECO Group</strong> (junio 2026–actualidad). Habría que confirmarlo directamente con Marina escribiéndole a <a href="mailto:marinamatlop@gmail.com" style="color: var(--accent-pink); font-weight: 700;">marinamatlop@gmail.com</a>.`
+  },
+  {
+    id: 'contact',
+    keywords: ['contact', 'contacto', 'contactar', 'email', 'correo', 'linkedin', 'reach', 'location', 'darwin', 'ubicacion', 'donde vive', 'where is she'],
+    en: `You can reach Marina directly:<br><br>
+    • 📍 <strong>Location (per CV):</strong> Darwin, NT, Australia<br>
+    • ✉️ <strong>Email:</strong> <a href="mailto:marinamatlop@gmail.com" style="color: var(--accent-pink); font-weight: 700;">marinamatlop@gmail.com</a><br>
+    • 🔗 <strong>LinkedIn:</strong> <a href="https://www.linkedin.com/in/marina-mateos-369342293" target="_blank" rel="noopener" style="color: var(--accent-pink); font-weight: 700;">linkedin.com/in/marina-mateos-369342293</a>`,
+    es: `Puedes contactar directamente con Marina aquí:<br><br>
+    • 📍 <strong>Ubicación (según CV):</strong> Darwin, NT, Australia<br>
+    • ✉️ <strong>Email:</strong> <a href="mailto:marinamatlop@gmail.com" style="color: var(--accent-pink); font-weight: 700;">marinamatlop@gmail.com</a><br>
+    • 🔗 <strong>LinkedIn:</strong> <a href="https://www.linkedin.com/in/marina-mateos-369342293" target="_blank" rel="noopener" style="color: var(--accent-pink); font-weight: 700;">linkedin.com/in/marina-mateos-369342293</a>`
   }
 ];
 
@@ -764,7 +958,7 @@ function initChatbot() {
         <div class="msg-avatar">✦</div>
         <div class="msg-bubble">
           <p><strong>Hello! I'm Marina's portfolio assistant.</strong> 👋</p>
-          <p>I can answer any questions about her marketing experience at <strong>IVECO Group</strong>, <strong>AD Education</strong> and <strong>Carrefour</strong>, her degrees at <strong>ESIC</strong> and <strong>Edith Cowan University (Perth)</strong>, and her technical tools (<strong>Power BI, SQL &amp; Python</strong>).</p>
+          <p>Ask me in <strong>English or Spanish</strong> about her experience at <strong>IVECO Group</strong>, <strong>AD Education</strong> and <strong>Carrefour</strong>, her studies at <strong>ESIC</strong> and <strong>Perth (ECU)</strong>, or her tools (<strong>Power BI, SQL &amp; Python</strong>).</p>
           <p class="msg-sub">Click any suggestion above or type your question below!</p>
           <span class="msg-time">Just now</span>
         </div>
@@ -775,16 +969,15 @@ function initChatbot() {
   function handleUserMessage(userText) {
     appendMessage(userText, 'user');
 
-    // Show typing indicator
     typingIndicator.classList.add('active');
     messagesContainer.scrollTop = messagesContainer.scrollHeight;
 
-    // Simulate natural thinking delay (500ms)
+    const delay = 450 + Math.random() * 350;
     setTimeout(() => {
       typingIndicator.classList.remove('active');
-      const botResponse = generateFactualAnswer(userText);
+      const botResponse = generateRagResponse(userText);
       appendMessage(botResponse, 'bot');
-    }, 550);
+    }, delay);
   }
 
   function appendMessage(htmlContent, sender) {
@@ -797,7 +990,7 @@ function initChatbot() {
     if (sender === 'user') {
       msgDiv.innerHTML = `
         <div class="msg-bubble">
-          <p>${escapeHtml(userTextSanitized(htmlContent))}</p>
+          <p>${escapeHtml(htmlContent)}</p>
           <span class="msg-time">${timeStr}</span>
         </div>
       `;
@@ -815,30 +1008,66 @@ function initChatbot() {
     messagesContainer.scrollTop = messagesContainer.scrollHeight;
   }
 
-  function generateFactualAnswer(input) {
-    const cleanInput = input.toLowerCase();
+  function normalizeText(str) {
+    return str
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[¿?¡!.,;:()"]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
 
-    for (const entry of MARINA_KNOWLEDGE_BASE) {
-      for (const kw of entry.keywords) {
-        if (cleanInput.includes(kw)) {
-          return entry.response;
+  function isSpanishQuery(raw, normalized) {
+    if (/[áéíóúñü¿¡]/i.test(raw)) return true;
+    const spanishMarkers = [
+      'que ', 'quien', 'cual', 'cuanto', 'donde', 'como', 'tiene', 'sabe',
+      'habla', 'estudios', 'estudiado', 'experiencia', 'idiomas', 'puesto',
+      'trabaja', 'trabajo', 'habilidades', 'competencias', 'certificados',
+      'certificaciones', 'herramientas', 'disponible', 'mudaria', 'salario',
+      'hola', 'gracias', 'sobre marina', 'hablame', 'encajar', 'interesaria',
+      'logros', 'anos', 'contacto', 'correo'
+    ];
+    return spanishMarkers.some(marker => (` ${normalized} `).includes(marker) || normalized.startsWith(marker.trim()));
+  }
+
+  function generateRagResponse(rawInput) {
+    const normalized = normalizeText(rawInput);
+    const inSpanish = isSpanishQuery(rawInput, normalized);
+
+    let bestScore = 0;
+    let bestChunk = null;
+
+    for (const chunk of MARINA_RAG_CHUNKS) {
+      let score = 0;
+      for (const kw of chunk.keywords) {
+        if (normalized.includes(kw)) {
+          score += kw.includes(' ') ? 5 : kw.length >= 6 ? 3 : 2;
         }
+      }
+      if (score > bestScore) {
+        bestScore = score;
+        bestChunk = chunk;
       }
     }
 
-    // Strict guardrail: Do not hallucinate. Direct to Marina if not found in CV.
-    return `That specific question is not documented in Marina's official CV. 
-    <br><br>Marina would be delighted to answer your inquiry directly! Reach out via email at <a href="mailto:marinamatlop@gmail.com" style="color: var(--accent-pink); font-weight: 700;">marinamatlop@gmail.com</a> or connect on <a href="https://www.linkedin.com/in/marina-mateos-369342293" target="_blank" rel="noopener" style="color: var(--accent-pink); font-weight: 700;">LinkedIn</a>.`;
+    if (bestScore > 0 && bestChunk) {
+      return inSpanish ? bestChunk.es : bestChunk.en;
+    }
+
+    if (inSpanish) {
+      return `El CV no especifica ese dato concreto. Lo que sí confirma es la trayectoria de Marina en <strong>Marketing, CRM y Análisis de Datos</strong> (IVECO Group, AD Education, Carrefour España, ESIC y Perth).<br><br>
+      Para confirmarlo directamente, puedes escribirle a <a href="mailto:marinamatlop@gmail.com" style="color: var(--accent-pink); font-weight: 700;">marinamatlop@gmail.com</a> o conectar en <a href="https://www.linkedin.com/in/marina-mateos-369342293" target="_blank" rel="noopener" style="color: var(--accent-pink); font-weight: 700;">LinkedIn</a>.`;
+    }
+
+    return `Marina's CV does not specify that exact detail. What it confirms is her background across <strong>Marketing, CRM &amp; Data Analytics</strong> (IVECO Group, AD Education, Carrefour Spain, ESIC University, and Perth).<br><br>
+    To confirm directly with Marina, reach out at <a href="mailto:marinamatlop@gmail.com" style="color: var(--accent-pink); font-weight: 700;">marinamatlop@gmail.com</a> or on <a href="https://www.linkedin.com/in/marina-mateos-369342293" target="_blank" rel="noopener" style="color: var(--accent-pink); font-weight: 700;">LinkedIn</a>.`;
   }
 
   function escapeHtml(text) {
     const div = document.createElement('div');
     div.textContent = text;
     return div.innerHTML;
-  }
-
-  function userTextSanitized(text) {
-    return text || '';
   }
 }
 
@@ -967,4 +1196,149 @@ function initDarwinTime() {
 
   updateClock();
   setInterval(updateClock, 30000);
+}
+
+/* ==========================================================================
+   10. CUSTOM CURSORS — Cute themed cursors per section & element
+   ========================================================================== */
+function initCustomCursors() {
+  // Skip on touch devices or reduced-motion preference
+  if (
+    window.matchMedia('(pointer: coarse)').matches ||
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  ) {
+    return;
+  }
+
+  document.body.classList.add('has-custom-cursor');
+
+  const cursor = document.createElement('div');
+  cursor.id = 'custom-cursor';
+  cursor.setAttribute('aria-hidden', 'true');
+  cursor.innerHTML = `<span id="cursor-emoji">🌸</span>`;
+  document.body.appendChild(cursor);
+
+  const cursorDot = document.createElement('div');
+  cursorDot.id = 'custom-cursor-dot';
+  cursorDot.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(cursorDot);
+
+  const cursorEmoji = document.getElementById('cursor-emoji');
+
+  let mouseX = -100, mouseY = -100;
+  let dotX = -100, dotY = -100;
+
+  document.addEventListener('mousemove', (e) => {
+    mouseX = e.clientX;
+    mouseY = e.clientY;
+    if (cursor.style.opacity !== '1') {
+      cursor.style.opacity = '1';
+      cursorDot.style.opacity = '1';
+    }
+  });
+
+  function animateCursor() {
+    cursor.style.transform = `translate3d(${mouseX}px, ${mouseY}px, 0)`;
+    dotX += (mouseX - dotX) * 0.22;
+    dotY += (mouseY - dotY) * 0.22;
+    cursorDot.style.transform = `translate3d(${dotX}px, ${dotY}px, 0)`;
+    requestAnimationFrame(animateCursor);
+  }
+  requestAnimationFrame(animateCursor);
+
+  document.addEventListener('mouseleave', () => {
+    cursor.style.opacity = '0';
+    cursorDot.style.opacity = '0';
+  });
+
+  // Restore native cursor in fullscreen video so controls remain intuitive
+  document.addEventListener('fullscreenchange', () => {
+    if (document.fullscreenElement) {
+      document.body.classList.remove('has-custom-cursor');
+      cursor.style.display = 'none';
+      cursorDot.style.display = 'none';
+    } else {
+      document.body.classList.add('has-custom-cursor');
+      cursor.style.display = 'flex';
+      cursorDot.style.display = 'block';
+    }
+  });
+
+  const sectionCursors = {
+    hero: '🌸',
+    about: '💖',
+    experience: '💼',
+    projects: '✨',
+    skills: '📊',
+    education: '🎓',
+    contact: '💌'
+  };
+
+  let currentSection = 'hero';
+
+  if ('IntersectionObserver' in window) {
+    const sectionObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const id = entry.target.getAttribute('id');
+          if (id && sectionCursors[id]) {
+            currentSection = id;
+            if (!cursor.classList.contains('cursor-interactive')) {
+              cursorEmoji.textContent = sectionCursors[id];
+            }
+          }
+        }
+      });
+    }, { rootMargin: '-25% 0px -55% 0px', threshold: 0 });
+
+    document.querySelectorAll('main section[id]').forEach(sec => sectionObserver.observe(sec));
+  }
+
+  const interactiveRules = [
+    { selector: '#chat-launcher-btn, .btn-chat-trigger, .chat-chip', emoji: '💬' },
+    { selector: '.hero-featured-pill.iveco-pill', emoji: '🚛' },
+    { selector: '.hero-featured-pill.perth-pill', emoji: '✈️' },
+    { selector: '.video-player-wrapper, #hero-watch-video-btn, .video-overlay-play', emoji: '🎬' },
+    { selector: '.btn-primary, .btn-nav-solid', emoji: '💕' },
+    { selector: '.btn-secondary, .btn-nav-outline', emoji: '📄' },
+    { selector: '.project-card, .btn-project-detail', emoji: '✨' },
+    { selector: '.skill-category-card, .skill-clean-item, .lang-clean-item', emoji: '🌟' },
+    { selector: '.exp-card', emoji: '💼' },
+    { selector: '.edu-card, .cert-card', emoji: '🎓' },
+    { selector: '.nav-link, .brand-signature', emoji: '🌷' },
+    { selector: 'a, button, .filter-btn, .media-tab-btn', emoji: '👆' }
+  ];
+
+  // Event delegation for reliable hover across dynamic elements too
+  document.addEventListener('mouseover', (e) => {
+    const target = e.target;
+    if (!(target instanceof Element)) return;
+
+    if (target.closest('input, textarea, select')) {
+      cursorEmoji.textContent = '✏️';
+      cursor.classList.add('cursor-interactive', 'cursor-scale-up');
+      cursorDot.classList.add('cursor-dot-active');
+      return;
+    }
+
+    for (const rule of interactiveRules) {
+      if (target.closest(rule.selector)) {
+        cursorEmoji.textContent = rule.emoji;
+        cursor.classList.add('cursor-interactive', 'cursor-scale-up');
+        cursorDot.classList.add('cursor-dot-active');
+        return;
+      }
+    }
+
+    cursorEmoji.textContent = sectionCursors[currentSection] || '🌸';
+    cursor.classList.remove('cursor-interactive', 'cursor-scale-up');
+    cursorDot.classList.remove('cursor-dot-active');
+  });
+
+  document.addEventListener('mousedown', () => {
+    cursor.classList.add('cursor-pressed');
+  });
+  document.addEventListener('mouseup', () => {
+    cursor.classList.remove('cursor-pressed');
+  });
 }
