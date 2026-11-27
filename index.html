@@ -1,728 +1,1412 @@
-/* ==========================================================================
-   MARINA MATEOS PORTFOLIO — INTERACTIVE FUNCTIONALITY (script.js)
-   ========================================================================== */
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Marina Mateos | Marketing & CRM Professional</title>
+  <meta name="description" content="Portfolio of Marina Mateos — Marketing & CRM Specialist combining campaign creativity, dealer network enablement at IVECO Group, and data analytics. Based in Darwin, NT.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌸</text></svg>">
+  
+  <!-- Google Fonts: Syne (Display), Plus Jakarta Sans (Body), Playfair Display (Editorial Script/Serif), JetBrains Mono (Tech/Mono) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Playfair+Display:ital,wght@1,500;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="theme-pink">
 
-document.addEventListener("DOMContentLoaded", () => {
-  /* ------------------------------------------------------------------------
-     1. SCROLL PROGRESS BAR & BACK-TO-TOP BUTTON
-     ------------------------------------------------------------------------ */
-  const scrollProgress = document.getElementById("scroll-progress");
-  const backToTopBtn = document.getElementById("back-to-top-btn");
+  <!-- Background Ambient Graphic & Halftone / Polka Dot Texture -->
+  <div class="ambient-canvas" aria-hidden="true">
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
+    <div class="ambient-grid"></div>
+    <div class="ambient-dots"></div>
+  </div>
 
-  const handleScroll = () => {
-    const scrollTop = window.scrollY || document.documentElement.scrollTop;
-    const docHeight =
-      document.documentElement.scrollHeight -
-      document.documentElement.clientHeight;
-    const progress = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+  <!-- Scroll Progress Indicator -->
+  <div id="scroll-progress" class="scroll-progress-bar" aria-hidden="true"></div>
 
-    if (scrollProgress) {
-      scrollProgress.style.width = `${progress}%`;
-    }
+  <!-- Floating Pill Navigation -->
+  <header class="header-nav-wrapper">
+    <nav class="pill-nav" aria-label="Main Navigation">
+      <a href="#hero" class="brand-signature" aria-label="Marina Mateos Home">
+        <span class="brand-monogram">MM</span>
+        <span class="brand-title">Marina Mateos</span>
+      </a>
 
-    if (backToTopBtn) {
-      if (scrollTop > 400) {
-        backToTopBtn.classList.add("visible");
-      } else {
-        backToTopBtn.classList.remove("visible");
-      }
-    }
-
-    // Update Experience Timeline Vertical Progress Line
-    const expSection = document.getElementById("experience");
-    const expLine = document.getElementById("exp-progress-line");
-    if (expSection && expLine) {
-      const rect = expSection.getBoundingClientRect();
-      const windowHeight = window.innerHeight;
-      if (rect.top < windowHeight && rect.bottom > 0) {
-        const total = rect.height;
-        const scrolled = Math.min(Math.max(windowHeight * 0.5 - rect.top, 0), total);
-        expLine.style.height = `${(scrolled / total) * 100}%`;
-      }
-    }
-  };
-
-  window.addEventListener("scroll", handleScroll, { passive: true });
-  handleScroll();
-
-  if (backToTopBtn) {
-    backToTopBtn.addEventListener("click", () => {
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    });
-  }
-
-  /* ------------------------------------------------------------------------
-     2. MOBILE DRAWER NAVIGATION
-     ------------------------------------------------------------------------ */
-  const mobileToggle = document.getElementById("mobile-menu-toggle");
-  const mobileDrawer = document.getElementById("mobile-menu");
-  const mobileClose = document.getElementById("mobile-drawer-close");
-  const mobileCloseArea = document.getElementById("mobile-drawer-close-area");
-  const mobileLinks = document.querySelectorAll(".mobile-link");
-
-  const openMobileDrawer = () => {
-    if (!mobileDrawer) return;
-    mobileDrawer.classList.add("open");
-    mobileDrawer.setAttribute("aria-hidden", "false");
-    if (mobileToggle) mobileToggle.setAttribute("aria-expanded", "true");
-    document.body.style.overflow = "hidden";
-  };
-
-  const closeMobileDrawer = () => {
-    if (!mobileDrawer) return;
-    mobileDrawer.classList.remove("open");
-    mobileDrawer.setAttribute("aria-hidden", "true");
-    if (mobileToggle) mobileToggle.setAttribute("aria-expanded", "false");
-    document.body.style.overflow = "";
-  };
-
-  if (mobileToggle) mobileToggle.addEventListener("click", openMobileDrawer);
-  if (mobileClose) mobileClose.addEventListener("click", closeMobileDrawer);
-  if (mobileCloseArea) mobileCloseArea.addEventListener("click", closeMobileDrawer);
-  mobileLinks.forEach((link) => link.addEventListener("click", closeMobileDrawer));
-
-  /* ------------------------------------------------------------------------
-     3. LIVE DARWIN (ACST) CLOCK INDICATOR
-     ------------------------------------------------------------------------ */
-  const updateDarwinTime = () => {
-    const now = new Date();
-    const formatter = new Intl.DateTimeFormat("en-AU", {
-      timeZone: "Australia/Darwin",
-      hour: "2-digit",
-      minute: "2-digit",
-      hour12: false,
-    });
-    const darwinTime = formatter.format(now);
-
-    const heroTimeEl = document.getElementById("darwin-time-indicator");
-    const cardTimeEl = document.getElementById("card-darwin-time");
-
-    if (heroTimeEl) heroTimeEl.textContent = `ACST (Darwin): ${darwinTime}`;
-    if (cardTimeEl) cardTimeEl.textContent = `ACST Timezone (UTC+9:30) • ${darwinTime}`;
-  };
-
-  updateDarwinTime();
-  setInterval(updateDarwinTime, 30000);
-
-  /* ------------------------------------------------------------------------
-     4. HERO MEDIA SWITCHER (VIDEO INTRO <-> PORTRAIT & ID) + CUSTOM VIDEO PLAYER
-     ------------------------------------------------------------------------ */
-  const tabVideo = document.getElementById("media-tab-video");
-  const tabPhoto = document.getElementById("media-tab-photo");
-  const viewVideo = document.getElementById("media-view-video");
-  const viewPhoto = document.getElementById("media-view-photo");
-  const heroWatchVideoBtn = document.getElementById("hero-watch-video-btn");
-
-  const videoEl = document.getElementById("intro-video-element");
-  const overlayPlayBtn = document.getElementById("video-overlay-play-btn");
-  const ctrlPlayBtn = document.getElementById("video-ctrl-play");
-  const iconPlay = document.getElementById("ctrl-icon-play");
-  const iconPause = document.getElementById("ctrl-icon-pause");
-  const scrubberTrack = document.getElementById("video-scrubber-track");
-  const scrubberFill = document.getElementById("video-scrubber-fill");
-  const timeDisplay = document.getElementById("video-time-display");
-  const ctrlMuteBtn = document.getElementById("video-ctrl-mute");
-  const iconVolOn = document.getElementById("ctrl-icon-vol-on");
-  const iconVolOff = document.getElementById("ctrl-icon-vol-off");
-  const ctrlFullscreenBtn = document.getElementById("video-ctrl-fullscreen");
-
-  const switchToVideoTab = (autoPlay = false) => {
-    if (!tabVideo || !tabPhoto || !viewVideo || !viewPhoto) return;
-    tabVideo.classList.add("active");
-    tabVideo.setAttribute("aria-selected", "true");
-    tabPhoto.classList.remove("active");
-    tabPhoto.setAttribute("aria-selected", "false");
-
-    viewVideo.classList.add("active");
-    viewPhoto.classList.remove("active");
-
-    if (autoPlay && videoEl) {
-      videoEl.play().catch(() => {});
-    }
-  };
-
-  const switchToPhotoTab = () => {
-    if (!tabVideo || !tabPhoto || !viewVideo || !viewPhoto) return;
-    tabPhoto.classList.add("active");
-    tabPhoto.setAttribute("aria-selected", "true");
-    tabVideo.classList.remove("active");
-    tabVideo.setAttribute("aria-selected", "false");
-
-    viewPhoto.classList.add("active");
-    viewVideo.classList.remove("active");
-
-    if (videoEl && !videoEl.paused) {
-      videoEl.pause();
-    }
-  };
-
-  if (tabVideo) tabVideo.addEventListener("click", () => switchToVideoTab(false));
-  if (tabPhoto) tabPhoto.addEventListener("click", switchToPhotoTab);
-  if (heroWatchVideoBtn) {
-    heroWatchVideoBtn.addEventListener("click", () => {
-      switchToVideoTab(true);
-      const visualCard = document.querySelector(".hero-visual");
-      if (visualCard) visualCard.scrollIntoView({ behavior: "smooth", block: "center" });
-    });
-  }
-
-  const formatSeconds = (sec) => {
-    if (isNaN(sec) || !isFinite(sec)) return "0:00";
-    const m = Math.floor(sec / 60);
-    const s = Math.floor(sec % 60);
-    return `${m}:${s < 10 ? "0" : ""}${s}`;
-  };
-
-  const togglePlayPause = () => {
-    if (!videoEl) return;
-    if (videoEl.paused || videoEl.ended) {
-      videoEl.play().catch(() => {});
-    } else {
-      videoEl.pause();
-    }
-  };
-
-  if (videoEl) {
-    videoEl.addEventListener("click", togglePlayPause);
-    if (overlayPlayBtn) overlayPlayBtn.addEventListener("click", togglePlayPause);
-    if (ctrlPlayBtn) ctrlPlayBtn.addEventListener("click", togglePlayPause);
-
-    videoEl.addEventListener("play", () => {
-      if (overlayPlayBtn) overlayPlayBtn.style.display = "none";
-      if (iconPlay) iconPlay.style.display = "none";
-      if (iconPause) iconPause.style.display = "block";
-    });
-
-    videoEl.addEventListener("pause", () => {
-      if (overlayPlayBtn) overlayPlayBtn.style.display = "flex";
-      if (iconPlay) iconPlay.style.display = "block";
-      if (iconPause) iconPause.style.display = "none";
-    });
-
-    videoEl.addEventListener("ended", () => {
-      if (overlayPlayBtn) overlayPlayBtn.style.display = "flex";
-      if (iconPlay) iconPlay.style.display = "block";
-      if (iconPause) iconPause.style.display = "none";
-    });
-
-    videoEl.addEventListener("loadedmetadata", () => {
-      if (timeDisplay) {
-        timeDisplay.textContent = `0:00 / ${formatSeconds(videoEl.duration)}`;
-      }
-    });
-
-    videoEl.addEventListener("timeupdate", () => {
-      if (videoEl.duration) {
-        const pct = (videoEl.currentTime / videoEl.duration) * 100;
-        if (scrubberFill) scrubberFill.style.width = `${pct}%`;
-        if (timeDisplay) {
-          timeDisplay.textContent = `${formatSeconds(videoEl.currentTime)} / ${formatSeconds(videoEl.duration)}`;
-        }
-      }
-    });
-
-    if (scrubberTrack) {
-      scrubberTrack.addEventListener("click", (e) => {
-        if (!videoEl.duration) return;
-        const rect = scrubberTrack.getBoundingClientRect();
-        const clickRatio = Math.min(Math.max((e.clientX - rect.left) / rect.width, 0), 1);
-        videoEl.currentTime = clickRatio * videoEl.duration;
-      });
-    }
-
-    if (ctrlMuteBtn) {
-      ctrlMuteBtn.addEventListener("click", () => {
-        videoEl.muted = !videoEl.muted;
-        if (iconVolOn) iconVolOn.style.display = videoEl.muted ? "none" : "block";
-        if (iconVolOff) iconVolOff.style.display = videoEl.muted ? "block" : "none";
-      });
-    }
-
-    if (ctrlFullscreenBtn) {
-      ctrlFullscreenBtn.addEventListener("click", () => {
-        if (videoEl.requestFullscreen) {
-          videoEl.requestFullscreen();
-        } else if (videoEl.webkitRequestFullscreen) {
-          videoEl.webkitRequestFullscreen();
-        }
-      });
-    }
-  }
-
-  /* ------------------------------------------------------------------------
-     5. SCROLL REVEAL ANIMATIONS (INTERSECTION OBSERVER)
-     ------------------------------------------------------------------------ */
-  const revealElements = document.querySelectorAll(".reveal-on-scroll");
-  if ("IntersectionObserver" in window) {
-    const revealObserver = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("is-visible");
-            revealObserver.unobserve(entry.target);
-          }
-        });
-      },
-      { threshold: 0.12 }
-    );
-    revealElements.forEach((el) => revealObserver.observe(el));
-  } else {
-    revealElements.forEach((el) => el.classList.add("is-visible"));
-  }
-
-  /* ------------------------------------------------------------------------
-     6. PROJECTS CATEGORY FILTERING
-     ------------------------------------------------------------------------ */
-  const filterBtns = document.querySelectorAll(".filter-btn");
-  const projectCards = document.querySelectorAll(".project-card");
-
-  filterBtns.forEach((btn) => {
-    btn.addEventListener("click", () => {
-      filterBtns.forEach((b) => {
-        b.classList.remove("active");
-        b.setAttribute("aria-selected", "false");
-      });
-      btn.classList.add("active");
-      btn.setAttribute("aria-selected", "true");
-
-      const filterValue = btn.getAttribute("data-filter");
-
-      projectCards.forEach((card) => {
-        const category = card.getAttribute("data-category");
-        if (filterValue === "all" || category === filterValue) {
-          card.style.display = "";
-          requestAnimationFrame(() => card.classList.add("is-visible"));
-        } else {
-          card.style.display = "none";
-        }
-      });
-    });
-  });
-
-  /* ------------------------------------------------------------------------
-     7. PROJECT CASE STUDY DETAIL MODAL
-     ------------------------------------------------------------------------ */
-  const projectData = {
-    "iveco-crm": {
-      icon: "📊",
-      category: "CRM • BI Intelligence",
-      title: "IVECO Dealer CRM Enablement & Power BI Intelligence",
-      company: "IVECO Group (Jun 2026 – Present)",
-      overview:
-        "Driving CRM adoption, standardized customer records, and executive Power BI reporting across the commercial vehicle dealership network.",
-      highlights: [
-        "Delivered structured CRM training sessions across dealer teams to standardize lead follow-up and database entry.",
-        "Monitored customer data quality and compliance, resolving gaps across network touchpoints.",
-        "Built and maintained interactive Power BI KPI dashboards supporting data-informed marketing decisions.",
-      ],
-      tools: ["Power BI", "CRM Workflows", "Data Governance", "Dealer Training", "KPI Reporting"],
-    },
-    "ad-education": {
-      icon: "🎨",
-      category: "Campaigns • Events",
-      title: "CES Photography Exhibition & Cultural Showcases",
-      company: "AD Education (Feb 2026 – May 2026)",
-      overview:
-        "Executed multi-channel event promotion, copywriting, and HubSpot lead nurturing journeys for flagship creative arts exhibitions.",
-      highlights: [
-        "Built segmented contact lists and automated email journeys in HubSpot for student lead generation and event follow-up.",
-        "Created social media content and promotional copy for CES Photography Exhibition 2026, The Next You Vol. II, and Clase Zero 2026.",
-        "Tracked paid-media metrics and lead conversions to refine campaign targeting.",
-      ],
-      tools: ["HubSpot CRM", "Email Segmentation", "Event Promotion", "Copywriting", "Paid Media"],
-    },
-    "carrefour-analytics": {
-      icon: "📈",
-      category: "Data Science • FMCG",
-      title: "Category Demand Modeling & Assortment Optimization",
-      company: "Carrefour Spain (Sep 2025 – Feb 2026)",
-      overview:
-        "Quantitative analysis of dairy category sales, competitor pricing, and inventory performance to guide shelf assortment and replenishment.",
-      highlights: [
-        "Extracted and modeled sales, pricing, and stock datasets using SQL, Python, and advanced Excel.",
-        "Maintained category KPI dashboards supporting demand forecasting and assortment decisions.",
-        "Tracked supplier performance and competitor price indexes to identify growth opportunities.",
-      ],
-      tools: ["SQL", "Python", "Advanced Excel", "Demand Forecasting", "Stock Optimization"],
-    },
-    "freelance-content": {
-      icon: "✨",
-      category: "Creative Strategy • Content",
-      title: "Audience-Focused Digital Content & Storytelling",
-      company: "Independent Freelance (Apr 2025 – Present)",
-      overview:
-        "Producing tailored digital content, social narratives, and brand-aligned copywriting adapted to individual client briefs.",
-      highlights: [
-        "Translated strategic client briefs into audience-centric multimedia copy and social assets.",
-        "Maintained consistent brand voice and visual identity across digital channels.",
-      ],
-      tools: ["Content Strategy", "Brand Voice", "Social Adaptation", "Copywriting"],
-    },
-    "luzdostres-leads": {
-      icon: "🎯",
-      category: "Field Marketing • Sales Handover",
-      title: "Direct Customer Activation & Lead Qualification Pipeline",
-      company: "LuzDosTres (Sep 2023 – Dec 2023)",
-      overview:
-        "On-site brand activation and consultative prospect qualification feeding directly into commercial sales follow-up pipelines.",
-      highlights: [
-        "Delivered face-to-face product demonstrations and direct consumer engagement.",
-        "Qualified prospective leads on site and coordinated structured handovers to the sales team.",
-      ],
-      tools: ["Brand Activation", "Lead Qualification", "Sales Pipeline", "Field Marketing"],
-    },
-  };
-
-  const projectModal = document.getElementById("project-modal");
-  const projectModalBackdrop = document.getElementById("project-modal-close-backdrop");
-  const projectModalCloseBtn = document.getElementById("project-modal-close-btn");
-  const projectModalDismissBtn = document.getElementById("project-modal-dismiss-btn");
-  const projectDetailBtns = document.querySelectorAll(".btn-project-detail");
-
-  const openProjectModal = (key) => {
-    const item = projectData[key];
-    if (!item || !projectModal) return;
-
-    document.getElementById("project-modal-icon").textContent = item.icon;
-    document.getElementById("project-modal-category").textContent = item.category;
-    document.getElementById("project-modal-title").textContent = item.title;
-
-    const bodyEl = document.getElementById("project-modal-body-content");
-    bodyEl.innerHTML = `
-      <p style="font-weight: 600; color: var(--color-primary, #d63384); margin-bottom: 0.75rem;">${item.company}</p>
-      <p style="margin-bottom: 1rem; line-height: 1.6;">${item.overview}</p>
-      <h4 style="font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.5rem;">Key Contributions &amp; Impact</h4>
-      <ul style="padding-left: 1.25rem; margin-bottom: 1.25rem; line-height: 1.6;">
-        ${item.highlights.map((h) => `<li style="margin-bottom: 0.4rem;">${h}</li>`).join("")}
-      </ul>
-      <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
-        ${item.tools.map((t) => `<span class="meta-tag">${t}</span>`).join("")}
+      <div class="nav-links-desktop">
+        <a href="#about" class="nav-link">About</a>
+        <a href="#experience" class="nav-link">Experience</a>
+        <a href="#projects" class="nav-link">Projects</a>
+        <a href="#skills" class="nav-link">Skills</a>
+        <a href="#education" class="nav-link">Education</a>
+        <a href="#contact" class="nav-link">Contact</a>
       </div>
-    `;
 
-    projectModal.classList.add("open");
-    projectModal.setAttribute("aria-hidden", "false");
-    document.body.style.overflow = "hidden";
-  };
+      <div class="nav-actions">
+        <button id="nav-preview-cv-btn" class="btn-nav-outline" aria-label="Preview CV">
+          <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          <span>Preview CV</span>
+        </button>
+        <a href="CV_Marina_Mateos.pdf" download="CV_Marina_Mateos.pdf" class="btn-nav-solid" aria-label="Download CV">
+          <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>Download CV</span>
+        </a>
+        <button id="mobile-menu-toggle" class="btn-hamburger" aria-label="Toggle navigation menu" aria-expanded="false">
+          <span class="hamburger-bar"></span>
+          <span class="hamburger-bar"></span>
+          <span class="hamburger-bar"></span>
+        </button>
+      </div>
+    </nav>
+  </header>
 
-  const closeProjectModal = () => {
-    if (!projectModal) return;
-    projectModal.classList.remove("open");
-    projectModal.setAttribute("aria-hidden", "true");
-    document.body.style.overflow = "";
-  };
-
-  projectDetailBtns.forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const target = btn.getAttribute("data-project-target");
-      openProjectModal(target);
-    });
-  });
-
-  if (projectModalBackdrop) projectModalBackdrop.addEventListener("click", closeProjectModal);
-  if (projectModalCloseBtn) projectModalCloseBtn.addEventListener("click", closeProjectModal);
-  if (projectModalDismissBtn) projectModalDismissBtn.addEventListener("click", closeProjectModal);
-
-  /* ------------------------------------------------------------------------
-     8. CV PREVIEW MODAL & TABS
-     ------------------------------------------------------------------------ */
-  const cvModal = document.getElementById("cv-modal");
-  const cvModalBackdrop = document.getElementById("cv-modal-close-backdrop");
-  const cvModalCloseBtn = document.getElementById("cv-modal-close-btn");
-
-  const cvTriggerIds = [
-    "nav-preview-cv-btn",
-    "mobile-preview-cv-btn",
-    "hero-preview-cv-btn",
-    "banner-preview-cv-btn",
-    "contact-preview-cv-btn",
-    "footer-preview-cv-btn",
-  ];
-
-  const openCvModal = () => {
-    if (!cvModal) return;
-    closeMobileDrawer();
-    cvModal.classList.add("open");
-    cvModal.setAttribute("aria-hidden", "false");
-    document.body.style.overflow = "hidden";
-  };
-
-  const closeCvModal = () => {
-    if (!cvModal) return;
-    cvModal.classList.remove("open");
-    cvModal.setAttribute("aria-hidden", "true");
-    document.body.style.overflow = "";
-  };
-
-  cvTriggerIds.forEach((id) => {
-    const el = document.getElementById(id);
-    if (el) el.addEventListener("click", openCvModal);
-  });
-
-  if (cvModalBackdrop) cvModalBackdrop.addEventListener("click", closeCvModal);
-  if (cvModalCloseBtn) cvModalCloseBtn.addEventListener("click", closeCvModal);
-
-  // CV Modal Tabs (PDF Embed vs Transcript View)
-  const tabEmbedBtn = document.getElementById("tab-embed-btn");
-  const tabStructuredBtn = document.getElementById("tab-structured-btn");
-  const tabEmbedPanel = document.getElementById("tab-embed-panel");
-  const tabStructuredPanel = document.getElementById("tab-structured-panel");
-
-  if (tabEmbedBtn && tabStructuredBtn && tabEmbedPanel && tabStructuredPanel) {
-    tabEmbedBtn.addEventListener("click", () => {
-      tabEmbedBtn.classList.add("active");
-      tabStructuredBtn.classList.remove("active");
-      tabEmbedPanel.classList.add("active");
-      tabStructuredPanel.classList.remove("active");
-    });
-
-    tabStructuredBtn.addEventListener("click", () => {
-      tabStructuredBtn.classList.add("active");
-      tabEmbedBtn.classList.remove("active");
-      tabStructuredPanel.classList.add("active");
-      tabEmbedPanel.classList.remove("active");
-    });
-  }
-
-  // Close Modals / Chat on Escape Key
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") {
-      closeCvModal();
-      closeProjectModal();
-      closeMobileDrawer();
-      closeChatWindow();
-    }
-  });
-
-  /* ------------------------------------------------------------------------
-     9. TOAST NOTIFICATIONS, COPY EMAIL & CONTACT FORM
-     ------------------------------------------------------------------------ */
-  const showToast = (message) => {
-    const container = document.getElementById("toast-container");
-    if (!container) return;
-    const toast = document.createElement("div");
-    toast.className = "toast-item";
-    toast.textContent = message;
-    container.appendChild(toast);
-    requestAnimationFrame(() => toast.classList.add("show"));
-    setTimeout(() => {
-      toast.classList.remove("show");
-      setTimeout(() => toast.remove(), 300);
-    }, 3000);
-  };
-
-  const copyEmailBtn = document.getElementById("copy-email-btn");
-  const copyBtnText = document.getElementById("copy-btn-text");
-  if (copyEmailBtn) {
-    copyEmailBtn.addEventListener("click", async () => {
-      const email = "marinamatlop@gmail.com";
-      try {
-        await navigator.clipboard.writeText(email);
-      } catch {
-        const temp = document.createElement("input");
-        temp.value = email;
-        document.body.appendChild(temp);
-        temp.select();
-        document.execCommand("copy");
-        temp.remove();
-      }
-      if (copyBtnText) copyBtnText.textContent = "Copied!";
-      showToast("Email copied to clipboard: marinamatlop@gmail.com");
-      setTimeout(() => {
-        if (copyBtnText) copyBtnText.textContent = "Copy";
-      }, 2500);
-    });
-  }
-
-  const contactForm = document.getElementById("portfolio-contact-form");
-  if (contactForm) {
-    contactForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const nameInput = document.getElementById("contact-name");
-      const emailInput = document.getElementById("contact-email");
-      const subjectInput = document.getElementById("contact-subject");
-      const messageInput = document.getElementById("contact-message");
-      const feedbackEl = document.getElementById("form-feedback");
-
-      let isValid = true;
-      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-      const toggleError = (input, show) => {
-        const group = input.closest(".form-group");
-        if (!group) return;
-        if (show) {
-          group.classList.add("has-error");
-          isValid = false;
-        } else {
-          group.classList.remove("has-error");
-        }
-      };
-
-      toggleError(nameInput, !nameInput.value.trim());
-      toggleError(emailInput, !emailRegex.test(emailInput.value.trim()));
-      toggleError(subjectInput, !subjectInput.value.trim());
-      toggleError(messageInput, !messageInput.value.trim());
-
-      if (!isValid) return;
-
-      const mailSubject = encodeURIComponent(subjectInput.value.trim());
-      const mailBody = encodeURIComponent(
-        `Hi Marina,\n\n${messageInput.value.trim()}\n\nBest regards,\n${nameInput.value.trim()}\n(${emailInput.value.trim()})`
-      );
-
-      if (feedbackEl) {
-        feedbackEl.textContent = "Opening your email client with the prepared message...";
-        feedbackEl.classList.add("visible");
-      }
-      showToast("Drafting email to Marina...");
-
-      window.location.href = `mailto:marinamatlop@gmail.com?subject=${mailSubject}&body=${mailBody}`;
-    });
-  }
-
-  /* ------------------------------------------------------------------------
-     10. INTERACTIVE CV-GROUNDED CHATBOT ("ASK MARINA AI")
-     ------------------------------------------------------------------------ */
-  const chatLauncherBtn = document.getElementById("chat-launcher-btn");
-  const openChatHeroBtn = document.getElementById("open-chat-hero-btn");
-  const chatWindow = document.getElementById("chat-window");
-  const chatCloseBtn = document.getElementById("chat-close-btn");
-  const chatResetBtn = document.getElementById("chat-reset-btn");
-  const chatForm = document.getElementById("chat-form");
-  const chatInputField = document.getElementById("chat-input-field");
-  const chatMessagesContainer = document.getElementById("chat-messages-container");
-  const chatTypingIndicator = document.getElementById("chat-typing-indicator");
-  const chatChips = document.querySelectorAll(".chat-chip");
-
-  const openChatWindow = () => {
-    if (!chatWindow) return;
-    chatWindow.classList.add("open");
-    chatWindow.setAttribute("aria-hidden", "false");
-    if (chatLauncherBtn) chatLauncherBtn.setAttribute("aria-expanded", "true");
-    if (chatInputField) chatInputField.focus();
-  };
-
-  function closeChatWindow() {
-    if (!chatWindow) return;
-    chatWindow.classList.remove("open");
-    chatWindow.setAttribute("aria-hidden", "true");
-    if (chatLauncherBtn) chatLauncherBtn.setAttribute("aria-expanded", "false");
-  }
-
-  if (chatLauncherBtn) {
-    chatLauncherBtn.addEventListener("click", () => {
-      if (chatWindow && chatWindow.classList.contains("open")) {
-        closeChatWindow();
-      } else {
-        openChatWindow();
-      }
-    });
-  }
-  if (openChatHeroBtn) openChatHeroBtn.addEventListener("click", openChatWindow);
-  if (chatCloseBtn) chatCloseBtn.addEventListener("click", closeChatWindow);
-
-  const getBotReply = (query) => {
-    const q = query.toLowerCase();
-
-    if (q.includes("iveco") || q.includes("current") || q.includes("actual")) {
-      return "At <strong>IVECO Group</strong> (Jun 2026 – Present), Marina works in <strong>Digital Marketing &amp; CRM</strong>. She delivers CRM training across the dealership network, monitors customer data quality and compliance, and builds executive <strong>Power BI dashboards</strong> to track marketing KPIs.";
-    }
-    if (q.includes("perth") || q.includes("australia") || q.includes("erasmus") || q.includes("ecu")) {
-      return "In 2025, Marina completed an <strong>Erasmus+ Exchange Scholarship</strong> at <strong>Edith Cowan University (ECU) in Perth, Western Australia</strong>, studying Negotiation, Project Management, and Organisational Behaviour. She is currently based in <strong>Darwin, NT, Australia</strong>.";
-    }
-    if (q.includes("data") || q.includes("tool") || q.includes("power bi") || q.includes("sql") || q.includes("python")) {
-      return "Marina’s data &amp; BI toolkit includes <strong>Power BI</strong> (KPI dashboards at IVECO), <strong>SQL, Python, and Advanced Excel</strong> (applied at Carrefour Spain for dairy demand forecasting), plus <strong>HubSpot CRM</strong> and <strong>Microsoft Azure Fundamentals (AZ-900)</strong>.";
-    }
-    if (q.includes("experience") || q.includes("work") || q.includes("carrefour") || q.includes("ad education")) {
-      return "Marina has 5 industry roles: <strong>Digital Marketing &amp; CRM at IVECO Group</strong>, <strong>Marketing &amp; CRM Intern at AD Education</strong> (HubSpot &amp; cultural exhibitions), <strong>Category Manager Intern at Carrefour Spain</strong> (SQL/Python retail analytics), <strong>Freelance Content Creator</strong>, and <strong>Promotions Intern at LuzDosTres</strong>.";
-    }
-    if (q.includes("education") || q.includes("degree") || q.includes("study") || q.includes("esic") || q.includes("certif")) {
-      return "She holds a <strong>Bachelor’s Degree in Marketing</strong> and a <strong>Higher-Level Qualification in Data Science</strong> from <strong>ESIC University (Madrid)</strong>, an Erasmus+ exchange at <strong>Edith Cowan University (Perth)</strong>, EUDE diplomas in Digital Communication &amp; CX/Cybersecurity, plus <strong>Azure AZ-900, MOS, Inside LVMH, and TOEFL iBT</strong> certifications.";
-    }
-    if (q.includes("language") || q.includes("idioma") || q.includes("speak")) {
-      return "Marina speaks <strong>5 languages</strong>: <strong>Spanish</strong> (Native), <strong>Galician</strong> (Native), <strong>English</strong> (C2 / TOEFL iBT), <strong>Portuguese</strong> (B2), and <strong>French</strong> (B1).";
-    }
-    if (q.includes("contact") || q.includes("email") || q.includes("linkedin") || q.includes("reach")) {
-      return "You can reach Marina directly at <strong>marinamatlop@gmail.com</strong> or connect via LinkedIn at <strong>linkedin.com/in/marina-mateos-369342293</strong>. She is based in Darwin, NT (ACST).";
-    }
-    return "<strong>Marina Mateos</strong> is a Marketing &amp; CRM Specialist based in Darwin, NT, combining dealership CRM enablement and Power BI analytics at <strong>IVECO Group</strong> with dual qualifications in Marketing &amp; Data Science (ESIC) and international experience in Perth, Australia. Ask about her roles, tools, education, or contact details!";
-  };
-
-  const appendMessage = (html, isUser = false) => {
-    if (!chatMessagesContainer) return;
-    const msgDiv = document.createElement("div");
-    msgDiv.className = isUser ? "chat-msg user-msg" : "chat-msg bot-msg";
-
-    if (isUser) {
-      msgDiv.innerHTML = `
-        <div class="msg-bubble">
-          <p>${html}</p>
-          <span class="msg-time">Just now</span>
+  <!-- Mobile Drawer Menu -->
+  <div id="mobile-menu" class="mobile-drawer" aria-hidden="true">
+    <div class="mobile-drawer-backdrop" id="mobile-drawer-close-area"></div>
+    <div class="mobile-drawer-panel">
+      <div class="mobile-drawer-header">
+        <div class="brand-signature">
+          <span class="brand-monogram">MM</span>
+          <span class="brand-title">Marina Mateos</span>
         </div>
-      `;
-    } else {
-      msgDiv.innerHTML = `
-        <div class="msg-avatar">✦</div>
-        <div class="msg-bubble">
-          <p>${html}</p>
-          <span class="msg-time">Just now</span>
+        <button id="mobile-drawer-close" class="btn-icon-close" aria-label="Close menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="mobile-drawer-links">
+        <a href="#about" class="mobile-link">About</a>
+        <a href="#experience" class="mobile-link">Experience</a>
+        <a href="#projects" class="mobile-link">Projects</a>
+        <a href="#skills" class="mobile-link">Skills</a>
+        <a href="#education" class="mobile-link">Education</a>
+        <a href="#contact" class="mobile-link">Contact</a>
+      </div>
+      <div class="mobile-drawer-cta">
+        <button id="mobile-preview-cv-btn" class="btn-primary w-full">
+          <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          <span>Preview CV</span>
+        </button>
+        <a href="CV_Marina_Mateos.pdf" download="CV_Marina_Mateos.pdf" class="btn-secondary w-full">
+          <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>Download CV (PDF)</span>
+        </a>
+      </div>
+      <div class="mobile-drawer-footer">
+        <span class="text-subtle">Darwin, NT &bull; marinamatlop@gmail.com</span>
+      </div>
+    </div>
+  </div>
+
+  <main>
+    <!-- HERO SECTION -->
+    <section id="hero" class="hero-section">
+      <div class="hero-container container">
+        <div class="hero-content">
+          <!-- Availability Pill Tagline -->
+          <div class="hero-pill-badge anim-hero-1">
+            <span class="live-pulse"></span>
+            <span class="badge-text">Marketing &amp; CRM Specialist &bull; Open to Opportunities</span>
+          </div>
+
+          <!-- Main Impact Headline -->
+          <h1 class="hero-title anim-hero-2">
+            Where <span class="font-serif-italic">creative storytelling</span> meets <span class="highlight-gradient">data intelligence</span>.
+          </h1>
+
+          <!-- Hero Lead Description -->
+          <p class="hero-lead anim-hero-3">
+            Marketing &amp; CRM professional combining campaign creativity, dealer network enablement at <strong>IVECO Group</strong>, and data analytics with <strong>Power BI, SQL &amp; Python</strong>. Erasmus+ exchange scholar from <strong>Perth, Western Australia</strong>.
+          </p>
+
+          <!-- Core Call-To-Action Cluster -->
+          <div class="hero-cta-group anim-hero-4">
+            <button id="hero-preview-cv-btn" class="btn-primary" title="Open full CV preview">
+              <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              <span>Preview CV</span>
+            </button>
+            <a href="CV_Marina_Mateos.pdf" download="CV_Marina_Mateos.pdf" class="btn-secondary" title="Download original PDF">
+              <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span>Download CV</span>
+            </a>
+            <button id="hero-watch-video-btn" class="btn-hero-video" title="Watch personal video introduction">
+              <svg class="icon-svg" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              <span>Watch Video Intro</span>
+            </button>
+            <button id="open-chat-hero-btn" class="btn-chat-trigger" title="Chat with Marina's AI Assistant">
+              <span class="chat-sparkle">✦</span>
+              <span>Ask AI About Me</span>
+            </button>
+          </div>
+
+          <!-- Location & Quick Metadata Pill -->
+          <div class="hero-meta-strip anim-hero-5">
+            <div class="meta-item">
+              <svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              <span>Darwin, NT, Australia</span>
+            </div>
+            <div class="meta-divider">&bull;</div>
+            <div class="meta-item">
+              <svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              <span id="darwin-time-indicator">ACST (Darwin): 16:50</span>
+            </div>
+            <div class="meta-divider">&bull;</div>
+            <div class="meta-item">
+              <span class="meta-badge-polyglot">5 Languages</span>
+            </div>
+          </div>
+
+          <!-- Featured Highlights Quick-Jump Pills -->
+          <div class="hero-featured-strip anim-hero-5">
+            <a href="#experience" class="hero-featured-pill iveco-pill" title="Jump to IVECO Group experience">
+              <span>⭐ Featured Role:</span>
+              <strong>IVECO Group &bull; Digital Marketing &amp; CRM</strong>
+            </a>
+            <a href="#education" class="hero-featured-pill perth-pill" title="Jump to Edith Cowan University, Perth">
+              <span>✈ International Experience:</span>
+              <strong>Perth, Western Australia (ECU)</strong>
+            </a>
+          </div>
         </div>
-      `;
-    }
 
-    chatMessagesContainer.appendChild(msgDiv);
-    chatMessagesContainer.scrollTop = chatMessagesContainer.scrollHeight;
-  };
+        <!-- Hero Visual: Interactive Media Card -->
+        <div class="hero-visual anim-hero-portrait">
+          <div class="portrait-card-frame">
+            <div class="scrapbook-pin" aria-hidden="true"></div>
+            <div class="scrapbook-tape" aria-hidden="true"></div>
+            <div class="scrapbook-tag" aria-hidden="true">PORTFOLIO '26</div>
 
-  const processUserQuery = (rawText) => {
-    const clean = rawText.trim();
-    if (!clean) return;
+            <!-- Media Mode Switcher -->
+            <div class="hero-media-nav" role="tablist" aria-label="Media preview switcher">
+              <button id="media-tab-video" class="media-tab-btn active" role="tab" aria-selected="true" aria-controls="media-view-video">
+                <svg class="tab-btn-icon" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                <span>Video Intro</span>
+              </button>
+              <button id="media-tab-photo" class="media-tab-btn" role="tab" aria-selected="false" aria-controls="media-view-photo">
+                <svg class="tab-btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                <span>Portrait &amp; ID</span>
+              </button>
+            </div>
 
-    const escaped = clean.replace(/</g, "&lt;").replace(/>/g, "&gt;");
-    appendMessage(escaped, true);
+            <!-- VIEW 1: VIDEO PLAYER -->
+            <div id="media-view-video" class="hero-media-panel active" role="tabpanel" aria-labelledby="media-tab-video">
+              <div class="video-player-wrapper">
+                <video 
+                  id="intro-video-element" 
+                  class="hero-video-element" 
+                  poster="assets/marina-portrait.jpg" 
+                  playsinline 
+                  preload="metadata"
+                >
+                  <source src="assets/marina-intro.mp4" type="video/mp4">
+                  Your browser does not support HTML5 video.
+                </video>
 
-    if (chatTypingIndicator) {
-      chatTypingIndicator.classList.add("visible");
-      chatTypingIndicator.setAttribute("aria-hidden", "false");
-    }
+                <button id="video-overlay-play-btn" class="video-overlay-play" aria-label="Play video introduction">
+                  <div class="play-pulse-ring"></div>
+                  <svg viewBox="0 0 24 24" fill="currentColor" class="play-triangle"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                  <span class="play-btn-label">Watch Introduction</span>
+                </button>
 
-    setTimeout(() => {
-      if (chatTypingIndicator) {
-        chatTypingIndicator.classList.remove("visible");
-        chatTypingIndicator.setAttribute("aria-hidden", "true");
-      }
-      appendMessage(getBotReply(clean), false);
-    }, 450);
-  };
+                <div class="video-custom-controls" id="video-controls-bar">
+                  <button id="video-ctrl-play" class="btn-ctrl-icon" aria-label="Play / Pause video">
+                    <svg id="ctrl-icon-play" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                    <svg id="ctrl-icon-pause" viewBox="0 0 24 24" fill="currentColor" style="display: none;"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+                  </button>
 
-  if (chatForm) {
-    chatForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      if (!chatInputField) return;
-      const val = chatInputField.value;
-      chatInputField.value = "";
-      processUserQuery(val);
-    });
-  }
+                  <div class="video-scrubber-track" id="video-scrubber-track">
+                    <div class="video-scrubber-fill" id="video-scrubber-fill"></div>
+                  </div>
 
-  chatChips.forEach((chip) => {
-    chip.addEventListener("click", () => {
-      const q = chip.getAttribute("data-query");
-      if (q) processUserQuery(q);
-    });
-  });
+                  <span class="video-time-display" id="video-time-display">0:00 / 0:00</span>
 
-  if (chatResetBtn && chatMessagesContainer) {
-    chatResetBtn.addEventListener("click", () => {
-      chatMessagesContainer.innerHTML = `
+                  <button id="video-ctrl-mute" class="btn-ctrl-icon" aria-label="Mute / Unmute video">
+                    <svg id="ctrl-icon-vol-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+                    <svg id="ctrl-icon-vol-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display: none;"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+                  </button>
+
+                  <button id="video-ctrl-fullscreen" class="btn-ctrl-icon" aria-label="Toggle Fullscreen">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+                  </button>
+                </div>
+              </div>
+
+              <div class="video-card-caption">
+                <span class="caption-dot"></span>
+                <span class="caption-text">Marina Mateos &bull; Personal Introduction &bull; Darwin, NT</span>
+              </div>
+            </div>
+
+            <!-- VIEW 2: PORTRAIT PHOTO -->
+            <div id="media-view-photo" class="hero-media-panel" role="tabpanel" aria-labelledby="media-tab-photo">
+              <div class="portrait-image-wrapper">
+                <img src="assets/marina-portrait.jpg" alt="Marina Mateos, Marketing & CRM Professional" class="portrait-img" loading="eager">
+                <div class="portrait-overlay"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Metrics Marquee Banner -->
+      <div class="metrics-banner">
+        <div class="container">
+          <div class="metrics-grid">
+            <div class="metric-card reveal-on-scroll">
+              <div class="metric-num">5+</div>
+              <div class="metric-label">Industry Roles</div>
+              <div class="metric-sub">Automotive, Higher Ed, Retail</div>
+            </div>
+            <div class="metric-card reveal-on-scroll" style="--delay: 100ms;">
+              <div class="metric-num">5</div>
+              <div class="metric-label">Languages Spoken</div>
+              <div class="metric-sub">English (C2), Spanish (Native), +3</div>
+            </div>
+            <div class="metric-card reveal-on-scroll" style="--delay: 200ms;">
+              <div class="metric-num">Dual</div>
+              <div class="metric-label">Marketing + Data Science</div>
+              <div class="metric-sub">ESIC Degree + ESIC Data Science</div>
+            </div>
+            <div class="metric-card reveal-on-scroll" style="--delay: 300ms;">
+              <div class="metric-num">AZ-900</div>
+              <div class="metric-label">Cloud Certified</div>
+              <div class="metric-sub">Microsoft Azure + LVMH Inside</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABOUT SECTION -->
+    <section id="about" class="about-section section-padding">
+      <div class="container">
+        <div class="section-header reveal-on-scroll">
+          <div class="header-pretitle font-mono">[ 01 // OVERVIEW ]</div>
+          <h2 class="section-title">
+            <span class="font-serif-italic">About</span> me
+          </h2>
+          <p class="section-subtitle">Bridging creative campaigns with data-informed decision making across Europe and Australia.</p>
+        </div>
+
+        <div class="about-grid">
+          <div class="about-narrative reveal-on-scroll">
+            <h3 class="narrative-heading">
+              A marketer fluent in both <span class="highlight-underline">creative campaigns</span> and <span class="highlight-underline">data intelligence</span>.
+            </h3>
+            
+            <p class="narrative-body">
+              My background brings together marketing strategy, dealership CRM enablement, and quantitative business analytics across automotive, higher education, and FMCG retail. At <strong>IVECO Group</strong>, I deliver nationwide CRM training, monitor customer data quality and compliance, and engineer executive Power BI dashboards that translate data into actionable marketing decisions.
+            </p>
+
+            <p class="narrative-body">
+              With a <strong>Bachelor’s Degree in Marketing</strong> and a <strong>Higher-Level Qualification in Data Science</strong> from ESIC University (Madrid), plus an <strong>Erasmus+ scholarship at Edith Cowan University in Perth, Western Australia</strong>, I combine international cross-cultural communication with technical rigor in SQL, Python, and Power BI.
+            </p>
+
+            <div class="pillars-container">
+              <div class="pillar-item">
+                <div class="pillar-marker">01</div>
+                <div class="pillar-info">
+                  <h4>CRM &amp; Dealer Enablement</h4>
+                  <p>Training networks, structuring workflows, and safeguarding customer data hygiene.</p>
+                </div>
+              </div>
+              <div class="pillar-item">
+                <div class="pillar-marker">02</div>
+                <div class="pillar-info">
+                  <h4>Power BI &amp; Data Analytics</h4>
+                  <p>Building KPI dashboards and predictive models using Power BI, SQL, Python &amp; Excel.</p>
+                </div>
+              </div>
+              <div class="pillar-item">
+                <div class="pillar-marker">03</div>
+                <div class="pillar-info">
+                  <h4>Multi-Channel Campaigns</h4>
+                  <p>Copywriting, segmented HubSpot email journeys, and promotional cultural exhibitions.</p>
+                </div>
+              </div>
+              <div class="pillar-item">
+                <div class="pillar-marker">04</div>
+                <div class="pillar-info">
+                  <h4>Global &amp; Multilingual Fluency</h4>
+                  <p>English (C2 fluent), Spanish &amp; Galician (native), Portuguese (B2), and French (B1).</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="about-id-badge-col reveal-on-scroll" style="--delay: 150ms;">
+            <div class="digital-id-card">
+              <div class="id-clip-hook" aria-hidden="true">
+                <div class="id-clip-metal"></div>
+                <div class="id-clip-strap"></div>
+              </div>
+
+              <div class="id-card-top">
+                <div class="id-card-sys">
+                  <span class="id-code">PORT-FOLIO // ID 2026</span>
+                  <span class="id-verified-pill"><span class="dot-green"></span> VERIFIED CV</span>
+                </div>
+                <div class="id-card-logo">MM</div>
+              </div>
+
+              <div class="id-card-main">
+                <div class="id-photo-frame">
+                  <img src="assets/marina-portrait.jpg" alt="Marina Mateos" class="id-photo">
+                  <div class="id-photo-scanline" aria-hidden="true"></div>
+                </div>
+
+                <div class="id-details">
+                  <div class="id-field">
+                    <span class="id-label">NAME</span>
+                    <span class="id-value">Marina Mateos</span>
+                  </div>
+                  <div class="id-field">
+                    <span class="id-label">DISCIPLINE</span>
+                    <span class="id-value">Marketing &amp; CRM Specialist</span>
+                  </div>
+                  <div class="id-field">
+                    <span class="id-label">LOCATION</span>
+                    <span class="id-value">Darwin, NT &bull; Australia</span>
+                  </div>
+                  <div class="id-field">
+                    <span class="id-label">ALMA MATER</span>
+                    <span class="id-value">ESIC University (Madrid)</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="id-languages-block">
+                <span class="id-label">LANGUAGES VERIFIED</span>
+                <div class="id-lang-tags">
+                  <span class="lang-tag">English <strong>C2</strong></span>
+                  <span class="lang-tag">Spanish <strong>Native</strong></span>
+                  <span class="lang-tag">Galician <strong>Native</strong></span>
+                  <span class="lang-tag">Portuguese <strong>B2</strong></span>
+                  <span class="lang-tag">French <strong>B1</strong></span>
+                </div>
+              </div>
+
+              <div class="id-meta-text-clean">
+                <span>STATUS: VERIFIED &bull; INDEFINITE</span>
+              </div>
+            </div>
+
+            <div class="sticky-fact-note">
+              <div class="sticky-pin"></div>
+              <p class="sticky-title">“Hands-on approach to attracting customers, strengthening engagement, and measuring results.”</p>
+              <span class="sticky-source">— Marina Mateos, Professional Profile</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- EXPERIENCE SECTION -->
+    <section id="experience" class="experience-section section-padding bg-alt">
+      <div class="container">
+        <div class="section-header reveal-on-scroll">
+          <div class="header-pretitle font-mono">[ 02 // CAREER TIMELINE ]</div>
+          <h2 class="section-title">
+            <span class="font-serif-italic">Work</span> Experience
+          </h2>
+          <p class="section-subtitle">A documented career combining commercial automotive, European higher education, and FMCG retail.</p>
+        </div>
+
+        <div class="featured-section-callout reveal-on-scroll">
+          <div class="featured-callout-item">
+            <div class="featured-callout-icon">🚛</div>
+            <div class="featured-callout-text">
+              <h4 class="pink">IVECO Group Leadership</h4>
+              <p>Leading network-wide CRM enablement, dealer training workflows, customer data hygiene, and executive Power BI KPI dashboards.</p>
+            </div>
+          </div>
+          <div class="featured-callout-divider" aria-hidden="true"></div>
+          <div class="featured-callout-item">
+            <div class="featured-callout-icon">🦘</div>
+            <div class="featured-callout-text">
+              <h4 class="mauve">Australian Immersion in Perth</h4>
+              <p>Erasmus+ Scholar at Edith Cowan University (Perth, WA) &bull; Advanced study in international negotiation, project management &amp; global strategy.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="experience-container">
+          <div class="experience-progress-track" aria-hidden="true">
+            <div class="experience-progress-fill" id="exp-progress-line"></div>
+          </div>
+
+          <div class="exp-card reveal-on-scroll" data-index="01">
+            <div class="exp-index-col">
+              <span class="exp-num">01</span>
+              <span class="exp-period">Jun 2026 &mdash; Present</span>
+              <span class="exp-status-pill">Current Role</span>
+            </div>
+            <div class="exp-content-col">
+              <div class="exp-header-row">
+                <div>
+                  <h3 class="exp-role">Digital Marketing &amp; CRM</h3>
+                  <h4 class="exp-company">IVECO Group</h4>
+                </div>
+                <div class="exp-industry-tag">Automotive &bull; Commercial Vehicles</div>
+              </div>
+              <p class="exp-summary">
+                Delivering CRM training and data compliance across the commercial vehicle dealer network, while engineering executive Power BI reporting dashboards.
+              </p>
+              <ul class="exp-duties-list">
+                <li><strong>Network CRM Enablement:</strong> Deliver hands-on CRM training across dealership teams, standardizing workflows and customer records.</li>
+                <li><strong>Data Governance &amp; Compliance:</strong> Audit customer records, monitor data quality, and resolve operational reporting gaps.</li>
+                <li><strong>Power BI Intelligence:</strong> Design and maintain executive dashboards to track commercial marketing KPIs and campaign results.</li>
+              </ul>
+              <div class="exp-skills-chips">
+                <span class="skill-chip">Dealer CRM Training</span>
+                <span class="skill-chip">Power BI Dashboards</span>
+                <span class="skill-chip">Data Compliance</span>
+                <span class="skill-chip">KPI Reporting</span>
+                <span class="skill-chip">Digital Campaigns</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="exp-card reveal-on-scroll" data-index="02" style="--delay: 100ms;">
+            <div class="exp-index-col">
+              <span class="exp-num">02</span>
+              <span class="exp-period">Feb 2026 &mdash; May 2026</span>
+              <span class="exp-status-pill past">Completed</span>
+            </div>
+            <div class="exp-content-col">
+              <div class="exp-header-row">
+                <div>
+                  <h3 class="exp-role">Marketing &amp; CRM Intern</h3>
+                  <h4 class="exp-company">AD Education</h4>
+                </div>
+                <div class="exp-industry-tag">Higher Education &bull; Creative Arts</div>
+              </div>
+              <p class="exp-summary">
+                Executed targeted HubSpot lead generation, promotional copywriting, and multi-channel campaigns for major creative arts exhibitions.
+              </p>
+              <ul class="exp-duties-list">
+                <li><strong>HubSpot Email Marketing:</strong> Built segmented contact lists and ran personalized email journeys for student lead generation.</li>
+                <li><strong>Cultural Event Promotion:</strong> Created copywriting and social content for <em>CES Photography Exhibition 2026</em>, <em>The Next You Vol. II</em>, and <em>Clase Zero 2026</em>.</li>
+                <li><strong>Media Optimization:</strong> Monitored paid media, tracked incoming leads, and reported optimization recommendations.</li>
+              </ul>
+              <div class="exp-skills-chips">
+                <span class="skill-chip">HubSpot CRM</span>
+                <span class="skill-chip">Database Segmentation</span>
+                <span class="skill-chip">Event Promotion</span>
+                <span class="skill-chip">Copywriting</span>
+                <span class="skill-chip">Paid Media</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="exp-card reveal-on-scroll" data-index="03" style="--delay: 150ms;">
+            <div class="exp-index-col">
+              <span class="exp-num">03</span>
+              <span class="exp-period">Sep 2025 &mdash; Feb 2026</span>
+              <span class="exp-status-pill past">Completed</span>
+            </div>
+            <div class="exp-content-col">
+              <div class="exp-header-row">
+                <div>
+                  <h3 class="exp-role">Category Manager Intern, Dairy</h3>
+                  <h4 class="exp-company">Carrefour Spain</h4>
+                </div>
+                <div class="exp-industry-tag">FMCG Retail &bull; Category Management</div>
+              </div>
+              <p class="exp-summary">
+                Applied SQL, Python, and advanced Excel modeling to forecast dairy demand, optimize retail stock levels, and evaluate competitor pricing.
+              </p>
+              <ul class="exp-duties-list">
+                <li><strong>Quantitative Sales Modeling:</strong> Extracted and analyzed sales, pricing, and product performance using SQL, Python, and Excel.</li>
+                <li><strong>Assortment &amp; Stock Optimization:</strong> Maintained category KPI dashboards, forecasted demand, and recommended assortment adjustments.</li>
+                <li><strong>Market &amp; Supplier Intelligence:</strong> Researched competitor pricing indexes and monitored supplier performance metrics.</li>
+              </ul>
+              <div class="exp-skills-chips">
+                <span class="skill-chip">SQL Analysis</span>
+                <span class="skill-chip">Python Data Modeling</span>
+                <span class="skill-chip">Advanced Excel</span>
+                <span class="skill-chip">Demand Forecasting</span>
+                <span class="skill-chip">Stock Optimization</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="exp-card reveal-on-scroll" data-index="04" style="--delay: 200ms;">
+            <div class="exp-index-col">
+              <span class="exp-num">04</span>
+              <span class="exp-period">Apr 2025 &mdash; Present</span>
+              <span class="exp-status-pill">Active</span>
+            </div>
+            <div class="exp-content-col">
+              <div class="exp-header-row">
+                <div>
+                  <h3 class="exp-role">Freelance Content Creator</h3>
+                  <h4 class="exp-company">Independent</h4>
+                </div>
+                <div class="exp-industry-tag">Digital Media &bull; Creative Consulting</div>
+              </div>
+              <p class="exp-summary">
+                Creating audience-focused digital content, adapting strategic messaging, and maintaining visual consistency across client deliverables.
+              </p>
+              <ul class="exp-duties-list">
+                <li><strong>Content Adaptation:</strong> Translate bespoke client briefs into audience-centric multimedia copy and digital campaigns.</li>
+                <li><strong>Audience Engagement:</strong> Tailor brand voice and platform-specific storytelling to maximize customer resonance.</li>
+              </ul>
+              <div class="exp-skills-chips">
+                <span class="skill-chip">Digital Storytelling</span>
+                <span class="skill-chip">Brand Messaging</span>
+                <span class="skill-chip">Creative Execution</span>
+                <span class="skill-chip">Client Collaboration</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="exp-card reveal-on-scroll" data-index="05" style="--delay: 250ms;">
+            <div class="exp-index-col">
+              <span class="exp-num">05</span>
+              <span class="exp-period">Sep 2023 &mdash; Dec 2023</span>
+              <span class="exp-status-pill past">Completed</span>
+            </div>
+            <div class="exp-content-col">
+              <div class="exp-header-row">
+                <div>
+                  <h3 class="exp-role">Promotions Intern</h3>
+                  <h4 class="exp-company">LuzDosTres</h4>
+                </div>
+                <div class="exp-industry-tag">Brand Activation &bull; Field Marketing</div>
+              </div>
+              <p class="exp-summary">
+                Direct face-to-face consumer outreach, on-site lead qualification, and coordinated handovers to the sales representative team.
+              </p>
+              <ul class="exp-duties-list">
+                <li><strong>Face-to-Face Activation:</strong> Delivered brand demonstrations, engaged prospective buyers, and answered product inquiries.</li>
+                <li><strong>Lead Pipeline Handover:</strong> Qualified on-site leads and coordinated rapid follow-up with the sales department.</li>
+              </ul>
+              <div class="exp-skills-chips">
+                <span class="skill-chip">Face-to-Face Outreach</span>
+                <span class="skill-chip">Lead Qualification</span>
+                <span class="skill-chip">Sales Coordination</span>
+                <span class="skill-chip">Brand Activation</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROJECTS & PORTFOLIO SHOWCASE SECTION -->
+    <section id="projects" class="projects-section section-padding">
+      <div class="container">
+        <div class="section-header reveal-on-scroll">
+          <div class="header-pretitle font-mono">[ 03 // PORTFOLIO WORK ]</div>
+          <h2 class="section-title">
+            <span class="font-serif-italic">Selected</span> Projects
+          </h2>
+          <p class="section-subtitle">Deep dives into marketing campaigns, analytics dashboards, and dealer enablement initiatives.</p>
+        </div>
+
+        <div class="project-filters-wrapper reveal-on-scroll">
+          <div class="project-filter-group" role="tablist" aria-label="Project Categories">
+            <button class="filter-btn active" data-filter="all" role="tab" aria-selected="true">All Projects (5)</button>
+            <button class="filter-btn" data-filter="crm-analytics" role="tab" aria-selected="false">CRM &amp; Data</button>
+            <button class="filter-btn" data-filter="campaigns" role="tab" aria-selected="false">Campaigns &amp; Events</button>
+            <button class="filter-btn" data-filter="content-retail" role="tab" aria-selected="false">Retail &amp; Content</button>
+          </div>
+        </div>
+
+        <div class="projects-grid">
+          <article class="project-card reveal-on-scroll" data-category="crm-analytics" data-project-id="iveco-crm">
+            <div class="project-card-inner">
+              <div class="project-badge-strip">
+                <span class="project-category-tag">CRM &bull; BI Intelligence</span>
+                <span class="project-company-tag">IVECO Group</span>
+              </div>
+              <div class="project-visual-header header-iveco">
+                <div class="project-graphic-icon">📊</div>
+                <div class="project-preview-mockup">
+                  <div class="mockup-bar">
+                    <span class="mock-dot"></span><span class="mock-dot"></span><span class="mock-dot"></span>
+                    <span class="mock-title">IVECO Network KPI Monitor</span>
+                  </div>
+                  <div class="mockup-chart-preview">
+                    <div class="chart-bar" style="height: 65%;"></div>
+                    <div class="chart-bar" style="height: 85%;"></div>
+                    <div class="chart-bar" style="height: 50%;"></div>
+                    <div class="chart-bar" style="height: 95%;"></div>
+                    <div class="chart-bar" style="height: 75%;"></div>
+                  </div>
+                </div>
+              </div>
+              <div class="project-content">
+                <h3 class="project-title">IVECO Dealer CRM Enablement &amp; Power BI Intelligence</h3>
+                <p class="project-desc">
+                  Designing actionable Power BI executive dashboards and delivering hands-on CRM training to ensure high data compliance across the commercial vehicle dealership network.
+                </p>
+                <div class="project-meta-list">
+                  <span class="meta-tag">Power BI</span>
+                  <span class="meta-tag">CRM Workflows</span>
+                  <span class="meta-tag">Data Governance</span>
+                  <span class="meta-tag">Dealer Training</span>
+                </div>
+              </div>
+              <div class="project-footer">
+                <button class="btn-project-detail" data-project-target="iveco-crm">
+                  <span>View Case Study</span>
+                  <svg class="icon-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <article class="project-card reveal-on-scroll" data-category="campaigns" data-project-id="ad-education" style="--delay: 100ms;">
+            <div class="project-card-inner">
+              <div class="project-badge-strip">
+                <span class="project-category-tag">Campaigns &bull; Events</span>
+                <span class="project-company-tag">AD Education</span>
+              </div>
+              <div class="project-visual-header header-education">
+                <div class="project-graphic-icon">🎨</div>
+                <div class="project-preview-mockup">
+                  <div class="mockup-bar">
+                    <span class="mock-dot"></span><span class="mock-dot"></span><span class="mock-dot"></span>
+                    <span class="mock-title">CES Exhibition &bull; The Next You</span>
+                  </div>
+                  <div class="mockup-event-banner">
+                    <span class="event-tag">EXHIBITION 2026</span>
+                    <span class="event-headline">Art &bull; Photography &bull; Innovation</span>
+                  </div>
+                </div>
+              </div>
+              <div class="project-content">
+                <h3 class="project-title">CES Photography Exhibition &amp; Cultural Showcases</h3>
+                <p class="project-desc">
+                  Multi-channel event promotion, copywriting, and segmented HubSpot email lead journeys for <em>CES Photography Exhibition 2026</em>, <em>The Next You Vol. II</em>, and <em>Clase Zero 2026</em>.
+                </p>
+                <div class="project-meta-list">
+                  <span class="meta-tag">HubSpot CRM</span>
+                  <span class="meta-tag">Event Promotion</span>
+                  <span class="meta-tag">Content Strategy</span>
+                  <span class="meta-tag">Paid Media</span>
+                </div>
+              </div>
+              <div class="project-footer">
+                <button class="btn-project-detail" data-project-target="ad-education">
+                  <span>View Case Study</span>
+                  <svg class="icon-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <article class="project-card reveal-on-scroll" data-category="crm-analytics" data-project-id="carrefour-analytics" style="--delay: 150ms;">
+            <div class="project-card-inner">
+              <div class="project-badge-strip">
+                <span class="project-category-tag">Data Science &bull; FMCG</span>
+                <span class="project-company-tag">Carrefour Spain</span>
+              </div>
+              <div class="project-visual-header header-carrefour">
+                <div class="project-graphic-icon">📈</div>
+                <div class="project-preview-mockup">
+                  <div class="mockup-bar">
+                    <span class="mock-dot"></span><span class="mock-dot"></span><span class="mock-dot"></span>
+                    <span class="mock-title">SQL &amp; Python Assortment Engine</span>
+                  </div>
+                  <div class="mockup-code-preview">
+                    <code>SELECT category, demand_forecast, stock_ratio FROM dairy_inventory;</code>
+                  </div>
+                </div>
+              </div>
+              <div class="project-content">
+                <h3 class="project-title">Category Demand Modeling &amp; Assortment Optimization</h3>
+                <p class="project-desc">
+                  Leveraging SQL, Python, and advanced Excel modeling to forecast dairy demand, track supplier performance KPIs, and optimize supermarket shelf stock.
+                </p>
+                <div class="project-meta-list">
+                  <span class="meta-tag">SQL</span>
+                  <span class="meta-tag">Python</span>
+                  <span class="meta-tag">Advanced Excel</span>
+                  <span class="meta-tag">Demand Forecasting</span>
+                </div>
+              </div>
+              <div class="project-footer">
+                <button class="btn-project-detail" data-project-target="carrefour-analytics">
+                  <span>View Case Study</span>
+                  <svg class="icon-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <article class="project-card reveal-on-scroll" data-category="content-retail" data-project-id="freelance-content" style="--delay: 200ms;">
+            <div class="project-card-inner">
+              <div class="project-badge-strip">
+                <span class="project-category-tag">Creative Strategy &bull; Content</span>
+                <span class="project-company-tag">Independent</span>
+              </div>
+              <div class="project-visual-header header-creative">
+                <div class="project-graphic-icon">✨</div>
+                <div class="project-preview-mockup">
+                  <div class="mockup-bar">
+                    <span class="mock-dot"></span><span class="mock-dot"></span><span class="mock-dot"></span>
+                    <span class="mock-title">Audience-Centric Storytelling</span>
+                  </div>
+                  <div class="mockup-story-preview">
+                    <span class="story-pill">Client Brief</span> &rarr; <span class="story-pill">Creative Copy</span> &rarr; <span class="story-pill">Engagement</span>
+                  </div>
+                </div>
+              </div>
+              <div class="project-content">
+                <h3 class="project-title">Audience-Focused Digital Content &amp; Storytelling</h3>
+                <p class="project-desc">
+                  Adapting client messaging to distinct audience segments, creating engaging digital narratives, and ensuring aesthetic alignment with brand identity.
+                </p>
+                <div class="project-meta-list">
+                  <span class="meta-tag">Content Strategy</span>
+                  <span class="meta-tag">Brand Voice</span>
+                  <span class="meta-tag">Social Adaptation</span>
+                </div>
+              </div>
+              <div class="project-footer">
+                <button class="btn-project-detail" data-project-target="freelance-content">
+                  <span>View Case Study</span>
+                  <svg class="icon-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <article class="project-card reveal-on-scroll" data-category="content-retail" data-project-id="luzdostres-leads" style="--delay: 250ms;">
+            <div class="project-card-inner">
+              <div class="project-badge-strip">
+                <span class="project-category-tag">Field Marketing &bull; Sales Handover</span>
+                <span class="project-company-tag">LuzDosTres</span>
+              </div>
+              <div class="project-visual-header header-leads">
+                <div class="project-graphic-icon">🎯</div>
+                <div class="project-preview-mockup">
+                  <div class="mockup-bar">
+                    <span class="mock-dot"></span><span class="mock-dot"></span><span class="mock-dot"></span>
+                    <span class="mock-title">Lead Qualification &amp; Conversion</span>
+                  </div>
+                  <div class="mockup-pipeline-preview">
+                    <div class="pipe-step">Direct Engage</div>
+                    <div class="pipe-step">Qualify</div>
+                    <div class="pipe-step">Sales Handover</div>
+                  </div>
+                </div>
+              </div>
+              <div class="project-content">
+                <h3 class="project-title">Direct Customer Activation &amp; Lead Qualification Pipeline</h3>
+                <p class="project-desc">
+                  Field marketing campaigns delivering direct brand awareness, qualifying prospective buyers, and establishing streamlined sales team handoffs.
+                </p>
+                <div class="project-meta-list">
+                  <span class="meta-tag">Brand Activation</span>
+                  <span class="meta-tag">Lead Qualification</span>
+                  <span class="meta-tag">Sales Pipeline</span>
+                </div>
+              </div>
+              <div class="project-footer">
+                <button class="btn-project-detail" data-project-target="luzdostres-leads">
+                  <span>View Case Study</span>
+                  <svg class="icon-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                </button>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- SKILLS & TOOLS SECTION -->
+    <section id="skills" class="skills-section section-padding bg-alt">
+      <div class="container">
+        <div class="section-header reveal-on-scroll">
+          <div class="header-pretitle font-mono">[ 04 // COMPETENCIES ]</div>
+          <h2 class="section-title">
+            <span class="font-serif-italic">Skills</span> &amp; Toolkit
+          </h2>
+          <p class="section-subtitle">A balanced fusion of marketing acumen, CRM workflows, quantitative analytics, and multilingual communication.</p>
+        </div>
+
+        <div class="skills-grid">
+          <div class="skill-category-card reveal-on-scroll">
+            <div class="category-header">
+              <div class="category-icon-box">🎯</div>
+              <h3 class="category-name">CRM &amp; Marketing Operations</h3>
+            </div>
+            <ul class="skills-clean-list">
+              <li class="skill-clean-item"><span class="skill-dot">✦</span> CRM Database Segmentation</li>
+              <li class="skill-clean-item"><span class="skill-dot">✦</span> Dealer Network CRM Training</li>
+              <li class="skill-clean-item"><span class="skill-dot">✦</span> Lead Generation &amp; Follow-up</li>
+              <li class="skill-clean-item"><span class="skill-dot">✦</span> Customer Relationship &amp; Retention</li>
+              <li class="skill-clean-item"><span class="skill-dot">✦</span> HubSpot Email Campaigns</li>
+            </ul>
+          </div>
+
+          <div class="skill-category-card reveal-on-scroll" style="--delay: 100ms;">
+            <div class="category-header">
+              <div class="category-icon-box">📊</div>
+              <h3 class="category-name">Data Analytics &amp; Business Intelligence</h3>
+            </div>
+            <ul class="skills-clean-list">
+              <li class="skill-clean-item"><span class="skill-dot">✦</span> Power BI Dashboards &amp; KPIs</li>
+              <li class="skill-clean-item"><span class="skill-dot">✦</span> Data Quality &amp; Compliance Monitoring</li>
+              <li class="skill-clean-item"><span class="skill-dot">✦</span> SQL Querying &amp; Database Extraction</li>
+              <li class="skill-clean-item"><span class="skill-dot">✦</span> Python for Data Analysis</li>
+              <li class="skill-clean-item"><span class="skill-dot">✦</span> Advanced Excel Modeling</li>
+            </ul>
+          </div>
+
+          <div class="skill-category-card reveal-on-scroll" style="--delay: 150ms;">
+            <div class="category-header">
+              <div class="category-icon-box">📣</div>
+              <h3 class="category-name">Digital Campaigns &amp; Branding</h3>
+            </div>
+            <ul class="skills-clean-list">
+              <li class="skill-clean-item"><span class="skill-dot">✦</span> Campaign Planning &amp; Execution</li>
+              <li class="skill-clean-item"><span class="skill-dot">✦</span> Digital Marketing &amp; Social Media</li>
+              <li class="skill-clean-item"><span class="skill-dot">✦</span> Brand Promotion &amp; Cultural Events</li>
+              <li class="skill-clean-item"><span class="skill-dot">✦</span> Copywriting &amp; Content Creation</li>
+              <li class="skill-clean-item"><span class="skill-dot">✦</span> Campaign Measurement &amp; Optimization</li>
+            </ul>
+          </div>
+
+          <div class="skill-category-card reveal-on-scroll" style="--delay: 200ms;">
+            <div class="category-header">
+              <div class="category-icon-box">🌍</div>
+              <h3 class="category-name">Language Proficiency</h3>
+            </div>
+            <ul class="languages-clean-list">
+              <li class="lang-clean-item"><span class="lang-flag">🇪🇸</span> Spanish</li>
+              <li class="lang-clean-item"><span class="lang-flag">🇪🇸</span> Galician</li>
+              <li class="lang-clean-item"><span class="lang-flag">🇬🇧</span> English</li>
+              <li class="lang-clean-item"><span class="lang-flag">🇵🇹</span> Portuguese</li>
+              <li class="lang-clean-item"><span class="lang-flag">🇫🇷</span> French</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- EDUCATION & CERTIFICATIONS SECTION -->
+    <section id="education" class="education-section section-padding">
+      <div class="container">
+        <div class="section-header reveal-on-scroll">
+          <div class="header-pretitle font-mono">[ 05 // ACADEMICS ]</div>
+          <h2 class="section-title">
+            <span class="font-serif-italic">Education</span> &amp; Certifications
+          </h2>
+          <p class="section-subtitle">Academic foundations from top Spanish and Australian institutions, backed by industry certifications.</p>
+        </div>
+
+        <div class="education-grid">
+          <div class="education-timeline-col">
+            <h3 class="subsection-title">Degrees &amp; Academic Diplomas</h3>
+
+            <div class="edu-card reveal-on-scroll">
+              <div class="edu-year-badge">2022 &mdash; 2026</div>
+              <h4 class="edu-degree">Bachelor’s Degree in Marketing</h4>
+              <div class="edu-school">ESIC University &bull; Madrid, Spain</div>
+              <p class="edu-desc">Comprehensive 4-year degree covering strategic marketing, consumer behavior, digital channels, and brand management.</p>
+            </div>
+
+            <div class="edu-card reveal-on-scroll" style="--delay: 100ms;">
+              <div class="edu-year-badge">Completed 2026</div>
+              <h4 class="edu-degree">Higher-Level Qualification in Data Science</h4>
+              <div class="edu-school">ESIC University &bull; Madrid, Spain</div>
+              <p class="edu-desc">Advanced qualification in statistical modeling, business analytics, Python, SQL, and predictive decision frameworks.</p>
+            </div>
+
+            <div class="edu-card edu-card-featured-perth reveal-on-scroll" style="--delay: 150ms;">
+              <div class="edu-year-badge">2025 &bull; Perth, Western Australia</div>
+              <h4 class="edu-degree">Erasmus+ Exchange Scholarship</h4>
+              <div class="edu-school">Edith Cowan University (ECU) &bull; Perth, WA</div>
+              <p class="edu-desc">Specialized international coursework in high-stakes negotiation, global project management, and cross-cultural organizational behaviour in Australia.</p>
+            </div>
+
+            <div class="edu-card reveal-on-scroll" style="--delay: 200ms;">
+              <div class="edu-year-badge">Sep &mdash; Dec 2026</div>
+              <h4 class="edu-degree">Digital Communication &amp; Social Media Specialisation</h4>
+              <div class="edu-school">EUDE Business School &bull; Madrid</div>
+              <p class="edu-desc">In-depth specialization focusing on digital engagement, influencer ecosystems, and algorithmic social amplification.</p>
+            </div>
+
+            <div class="edu-card reveal-on-scroll" style="--delay: 250ms;">
+              <div class="edu-year-badge">Jun &mdash; Sep 2026</div>
+              <h4 class="edu-degree">Cybersecurity &amp; Customer Experience (CX) Diploma</h4>
+              <div class="edu-school">EUDE Business School &bull; Madrid</div>
+              <p class="edu-desc">Examining customer experience optimization, secure customer data handling, and digital privacy compliance.</p>
+            </div>
+          </div>
+
+          <div class="certifications-col">
+            <h3 class="subsection-title">Industry Certifications</h3>
+
+            <div class="cert-grid">
+              <div class="cert-card reveal-on-scroll">
+                <div class="cert-icon-seal">☁️</div>
+                <div class="cert-details">
+                  <h4 class="cert-title">Microsoft Azure Fundamentals (AZ-900)</h4>
+                  <span class="cert-issuer">Microsoft Certified</span>
+                  <p class="cert-notes">Cloud architecture concepts, security, governance, and foundational cloud infrastructure.</p>
+                </div>
+              </div>
+
+              <div class="cert-card reveal-on-scroll" style="--delay: 100ms;">
+                <div class="cert-icon-seal">📑</div>
+                <div class="cert-details">
+                  <h4 class="cert-title">Microsoft Office Specialist Certificate</h4>
+                  <span class="cert-issuer">Microsoft</span>
+                  <p class="cert-notes">Demonstrated proficiency in advanced Excel modeling, data visualization, and reporting.</p>
+                </div>
+              </div>
+
+              <div class="cert-card reveal-on-scroll" style="--delay: 150ms;">
+                <div class="cert-icon-seal">💎</div>
+                <div class="cert-details">
+                  <h4 class="cert-title">Inside LVMH Branding Certificate</h4>
+                  <span class="cert-issuer">LVMH Group</span>
+                  <p class="cert-notes">Luxury brand equity, heritage marketing, customer desirability, and omnichannel retail excellence.</p>
+                </div>
+              </div>
+
+              <div class="cert-card reveal-on-scroll" style="--delay: 200ms;">
+                <div class="cert-icon-seal">🌐</div>
+                <div class="cert-details">
+                  <h4 class="cert-title">TOEFL iBT (English C2 Mastery)</h4>
+                  <span class="cert-issuer">ETS Educational Testing Service</span>
+                  <p class="cert-notes">Certified highest-tier academic and professional English fluency for international collaboration.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="cv-document-banner reveal-on-scroll" style="--delay: 250ms;">
+              <div class="doc-icon-col">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="doc-icon"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+              </div>
+              <div class="doc-content-col">
+                <h4>Verified Source Document</h4>
+                <p>All credentials, positions, dates, and competencies are verified against Marina's original curriculum vitae.</p>
+                <div class="banner-btn-group">
+                  <button id="banner-preview-cv-btn" class="btn-banner-preview">
+                    <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                    <span>Preview CV</span>
+                  </button>
+                  <a href="CV_Marina_Mateos.pdf" download="CV_Marina_Mateos.pdf" class="btn-banner-download">
+                    <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    <span>Download CV</span>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTACT SECTION -->
+    <section id="contact" class="contact-section section-padding bg-alt">
+      <div class="container">
+        <div class="section-header reveal-on-scroll">
+          <div class="header-pretitle font-mono">[ 06 // CONNECT ]</div>
+          <h2 class="section-title">
+            <span class="font-serif-italic">Get</span> in Touch
+          </h2>
+          <p class="section-subtitle">Interested in collaborating or discussing marketing &amp; CRM opportunities? Reach out directly.</p>
+        </div>
+
+        <div class="contact-grid">
+          <div class="contact-info-col reveal-on-scroll">
+            <div class="contact-card primary-card">
+              <span class="contact-kicker">DIRECT EMAIL</span>
+              <div class="email-display-row">
+                <a href="mailto:marinamatlop@gmail.com" class="contact-main-link" id="email-link">marinamatlop@gmail.com</a>
+                <button id="copy-email-btn" class="btn-copy-pill" title="Copy email to clipboard">
+                  <svg class="icon-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                  <span id="copy-btn-text">Copy</span>
+                </button>
+              </div>
+              <p class="contact-hint">Quick response guaranteed for professional inquiries and prospective opportunities.</p>
+            </div>
+
+            <div class="contact-cards-subgrid">
+              <a href="https://www.linkedin.com/in/marina-mateos-369342293" target="_blank" rel="noopener noreferrer" class="contact-subcard">
+                <div class="subcard-icon">
+                  <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg>
+                </div>
+                <div class="subcard-details">
+                  <span class="subcard-label">LINKEDIN</span>
+                  <span class="subcard-val">marina-mateos-369342293</span>
+                  <span class="subcard-action">Connect on LinkedIn &rarr;</span>
+                </div>
+              </a>
+
+              <div class="contact-subcard static">
+                <div class="subcard-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                </div>
+                <div class="subcard-details">
+                  <span class="subcard-label">CURRENT LOCATION</span>
+                  <span class="subcard-val">Darwin, NT, Australia</span>
+                  <span class="subcard-action" id="card-darwin-time">ACST Timezone (UTC+9:30)</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="contact-cv-box">
+              <span class="cv-box-title">Looking for the official curriculum vitae?</span>
+              <div class="cv-box-btns">
+                <button id="contact-preview-cv-btn" class="btn-primary">
+                  <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                  <span>Preview CV</span>
+                </button>
+                <a href="CV_Marina_Mateos.pdf" download="CV_Marina_Mateos.pdf" class="btn-secondary">
+                  <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                  <span>Download CV</span>
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <div class="contact-form-col reveal-on-scroll" style="--delay: 150ms;">
+            <div class="message-form-card">
+              <h3 class="form-title">Send a Direct Message</h3>
+              <p class="form-desc">Fill out this quick form to send an email inquiry directly to Marina.</p>
+
+              <form id="portfolio-contact-form" class="styled-form" novalidate>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="contact-name">Your Name <span class="req">*</span></label>
+                    <input type="text" id="contact-name" name="name" placeholder="e.g. Sarah Jenkins" required>
+                    <span class="error-msg" id="name-error">Please enter your name</span>
+                  </div>
+                  <div class="form-group">
+                    <label for="contact-email">Your Email <span class="req">*</span></label>
+                    <input type="email" id="contact-email" name="email" placeholder="e.g. sarah@company.com" required>
+                    <span class="error-msg" id="email-error">Please enter a valid email address</span>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label for="contact-subject">Inquiry Subject <span class="req">*</span></label>
+                  <input type="text" id="contact-subject" name="subject" placeholder="e.g. Marketing &amp; CRM Opportunity" required>
+                  <span class="error-msg" id="subject-error">Please enter a subject</span>
+                </div>
+
+                <div class="form-group">
+                  <label for="contact-message">Message <span class="req">*</span></label>
+                  <textarea id="contact-message" name="message" rows="4" placeholder="Hi Marina, I would like to discuss..." required></textarea>
+                  <span class="error-msg" id="message-error">Please write your message</span>
+                </div>
+
+                <button type="submit" class="btn-submit-form" id="btn-submit-form">
+                  <span>Send Message to Marina</span>
+                  <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                </button>
+
+                <div id="form-feedback" class="form-feedback-alert" aria-live="polite"></div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="site-footer">
+    <div class="container footer-container">
+      <div class="footer-left">
+        <div class="brand-signature">
+          <span class="brand-monogram">MM</span>
+          <span class="brand-title">Marina Mateos</span>
+        </div>
+        <p class="footer-copy">Marketing &amp; CRM Professional &bull; Darwin, NT</p>
+      </div>
+
+      <div class="footer-center">
+        <p class="footer-notes">Crafted with modern editorial aesthetics &amp; verified CV integrity.</p>
+      </div>
+
+      <div class="footer-right">
+        <div class="footer-links">
+          <a href="#hero">Back to Top &uarr;</a>
+          <button id="footer-preview-cv-btn" class="footer-text-btn">Preview CV</button>
+          <a href="CV_Marina_Mateos.pdf" download="CV_Marina_Mateos.pdf" class="footer-text-btn">Download CV</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- FLOATING BUTTON: BACK TO TOP -->
+  <button id="back-to-top-btn" class="back-to-top" aria-label="Back to top" title="Scroll back to top">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg>
+    <span class="back-to-top-text">Top</span>
+  </button>
+
+  <!-- MODAL: CV PREVIEW & EMBEDDED VIEWER -->
+  <div id="cv-modal" class="modal-overlay" aria-hidden="true" role="dialog" aria-labelledby="cv-modal-title">
+    <div class="modal-backdrop" id="cv-modal-close-backdrop"></div>
+    <div class="modal-container">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <div class="modal-icon-badge">📄</div>
+          <div>
+            <h3 id="cv-modal-title" class="modal-title">Curriculum Vitae &mdash; Marina Mateos</h3>
+            <p class="modal-subtitle">Official verified document &bull; PDF</p>
+          </div>
+        </div>
+
+        <div class="modal-actions-group">
+          <a href="CV_Marina_Mateos.pdf" download="CV_Marina_Mateos.pdf" class="btn-modal-download" title="Download original PDF file">
+            <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span>Download PDF</span>
+          </a>
+          <button id="cv-modal-close-btn" class="btn-modal-close" aria-label="Close CV modal">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="modal-tabs-bar">
+        <button id="tab-embed-btn" class="modal-tab active" data-tab="embed">PDF Document Viewer</button>
+        <button id="tab-structured-btn" class="modal-tab" data-tab="structured">Document Transcript &amp; Structured View</button>
+      </div>
+
+      <div class="modal-body">
+        <div id="tab-embed-panel" class="tab-panel active">
+          <div class="pdf-frame-wrapper">
+            <object data="CV_Marina_Mateos.pdf" type="application/pdf" class="pdf-embed-object" title="Marina Mateos CV PDF">
+              <div class="pdf-fallback-notice">
+                <p><strong>Your browser does not support inline PDF viewing.</strong></p>
+                <p>You can preview the full structured CV in the next tab or download the file directly:</p>
+                <a href="CV_Marina_Mateos.pdf" download="CV_Marina_Mateos.pdf" class="btn-primary mt-3">
+                  Download CV_Marina_Mateos.pdf
+                </a>
+              </div>
+            </object>
+          </div>
+        </div>
+
+        <div id="tab-structured-panel" class="tab-panel">
+          <div class="cv-structured-sheet">
+            <div class="cv-sheet-header">
+              <h1 class="cv-sheet-name">MARINA MATEOS</h1>
+              <h2 class="cv-sheet-title">MARKETING &amp; CRM PROFESSIONAL</h2>
+              <div class="cv-sheet-contact">
+                <span>Darwin, NT</span> &bull; 
+                <a href="mailto:marinamatlop@gmail.com">marinamatlop@gmail.com</a> &bull; 
+                <a href="https://www.linkedin.com/in/marina-mateos-369342293" target="_blank" rel="noopener">linkedin.com/in/marina-mateos-369342293</a>
+              </div>
+            </div>
+
+            <div class="cv-sheet-section">
+              <h3 class="cv-section-heading">PROFESSIONAL PROFILE</h3>
+              <p>Marketing &amp; CRM professional with experience across automotive, education and retail, combining campaign creativity, dealer network support and data analysis. At IVECO, delivers CRM training, monitors customer data quality and compliance, and builds Power BI dashboards. Across roles, supports digital campaigns, lead follow-up, social content and event promotion. Commercially minded and relationship-focused, with a hands-on approach to attracting customers, strengthening engagement and measuring results.</p>
+            </div>
+
+            <div class="cv-sheet-section">
+              <h3 class="cv-section-heading">CORE SKILLS</h3>
+              <p class="cv-skills-inline">
+                Campaign planning and execution &bull; CRM database segmentation &bull; Lead generation and follow-up &bull; Customer relationship building and retention &bull; Dealer network CRM training &bull; Digital marketing and social media &bull; Brand promotion and events &bull; Data analysis, quality and compliance monitoring &bull; Power BI dashboards and KPI reporting &bull; Campaign measurement and optimization
+              </p>
+            </div>
+
+            <div class="cv-sheet-section">
+              <h3 class="cv-section-heading">PROFESSIONAL EXPERIENCE</h3>
+              
+              <div class="cv-job-block">
+                <div class="cv-job-header">
+                  <strong>Digital Marketing &amp; CRM | IVECO Group</strong>
+                  <span>Jun 2026 &ndash; Present</span>
+                </div>
+                <ul>
+                  <li>Deliver CRM training to the dealership network, helping users apply CRM workflows and maintain consistent customer records and follow-up.</li>
+                  <li>Analyse CRM and customer data; monitor data quality and compliance, identifying gaps and opportunities across the network.</li>
+                  <li>Build and maintain Power BI dashboards to track KPIs, improve reporting visibility and support data-informed marketing decisions.</li>
+                  <li>Contribute to digital marketing campaigns and customer communications, creating content that supports brand visibility and customer engagement.</li>
+                  <li>Monitor campaign performance, report insights and identify ways to improve reach, engagement and lead outcomes.</li>
+                </ul>
+              </div>
+
+              <div class="cv-job-block">
+                <div class="cv-job-header">
+                  <strong>Marketing &amp; CRM Intern | AD Education</strong>
+                  <span>Feb 2026 &ndash; May 2026</span>
+                </div>
+                <ul>
+                  <li>Built segmented contact lists and supported HubSpot email campaigns, CRM communications, lead generation and event follow-up.</li>
+                  <li>Supported social media content, copywriting and event promotion for CES Photography Exhibition 2026, The Next You Vol. II and Clase Zero 2026, helping bring brands to life and engage audiences.</li>
+                  <li>Assisted paid-media monitoring, lead tracking and performance reporting; reviewed results to identify campaign optimisation opportunities.</li>
+                </ul>
+              </div>
+
+              <div class="cv-job-block">
+                <div class="cv-job-header">
+                  <strong>Category Manager Intern, Dairy | Carrefour Spain</strong>
+                  <span>Sep 2025 &ndash; Feb 2026</span>
+                </div>
+                <ul>
+                  <li>Analysed sales, pricing, inventory and product performance using Excel, SQL and Python to identify trends and growth opportunities.</li>
+                  <li>Supported category dashboards and KPI reporting, demand forecasting, stock optimisation and assortment decisions.</li>
+                  <li>Contributed to promotion planning, supplier performance monitoring and competitor and market research.</li>
+                </ul>
+              </div>
+
+              <div class="cv-job-block">
+                <div class="cv-job-header">
+                  <strong>Freelance Content Creator | Independent</strong>
+                  <span>Apr 2025 &ndash; Present</span>
+                </div>
+                <ul>
+                  <li>Create audience-focused digital content and adapt messaging and creative execution to each client brief.</li>
+                </ul>
+              </div>
+
+              <div class="cv-job-block">
+                <div class="cv-job-header">
+                  <strong>Promotions Intern | LuzDosTres</strong>
+                  <span>Sep 2023 &ndash; Dec 2023</span>
+                </div>
+                <ul>
+                  <li>Delivered face-to-face brand promotion, engaged prospective customers, generated leads and coordinated qualified-lead follow-up with the sales team.</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="cv-sheet-section">
+              <h3 class="cv-section-heading">EDUCATION &amp; PROFESSIONAL DEVELOPMENT</h3>
+              <ul class="cv-edu-list">
+                <li><strong>Bachelor’s Degree in Marketing</strong> | ESIC University, Madrid | 2022 &ndash; 2026</li>
+                <li><strong>Higher-Level Qualification in Data Science</strong> | ESIC University | Completed 2026</li>
+                <li><strong>Erasmus+ Exchange Scholarship</strong> | Edith Cowan University, Perth | 2025 | Negotiation, project management and organisational behaviour</li>
+                <li><strong>Digital Communication &amp; Social Media Specialisation Diploma</strong> | EUDE Business School | Sep &ndash; Dec 2026, in progress</li>
+                <li><strong>Cybersecurity &amp; Customer Experience (CX) Specialisation Diploma</strong> | EUDE Business School | Jun &ndash; Sep 2026</li>
+              </ul>
+            </div>
+
+            <div class="cv-sheet-section">
+              <h3 class="cv-section-heading">CERTIFICATIONS &amp; LANGUAGES</h3>
+              <p><strong>Certifications:</strong> Microsoft Azure Fundamentals (AZ-900) &bull; Microsoft Office Specialist Certificate &bull; Inside LVMH Branding Certificate &bull; TOEFL iBT</p>
+              <p><strong>Languages:</strong> Spanish (native) &bull; Galician (native) &bull; English (C2) &bull; Portuguese (B2) &bull; French (B1)</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: PROJECT CASE STUDY DETAIL -->
+  <div id="project-modal" class="modal-overlay" aria-hidden="true" role="dialog" aria-labelledby="project-modal-title">
+    <div class="modal-backdrop" id="project-modal-close-backdrop"></div>
+    <div class="modal-container modal-container-sm">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <div id="project-modal-icon" class="modal-icon-badge">📊</div>
+          <div>
+            <span id="project-modal-category" class="project-category-tag">CRM &bull; BI Intelligence</span>
+            <h3 id="project-modal-title" class="modal-title">Project Title</h3>
+          </div>
+        </div>
+        <button id="project-modal-close-btn" class="btn-modal-close" aria-label="Close project modal">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body p-6">
+        <div id="project-modal-body-content" class="project-modal-content"></div>
+      </div>
+      <div class="modal-footer-case">
+        <button id="project-modal-dismiss-btn" class="btn-secondary">Close Case Study</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- INTERACTIVE CHATBOT: ASK MARINA AI -->
+  <aside id="chatbot-widget" class="chatbot-wrapper" aria-label="Ask Marina AI Assistant">
+    <button id="chat-launcher-btn" class="chat-launcher" aria-label="Open Ask Marina AI Chat" aria-expanded="false">
+      <div class="chat-avatar-ring">
+        <img src="assets/marina-portrait.jpg" alt="Marina AI" class="chat-launcher-avatar">
+        <span class="chat-online-dot"></span>
+      </div>
+      <div class="chat-launcher-labels">
+        <span class="chat-launcher-title">Ask Marina AI</span>
+        <span class="chat-launcher-hint">Answers based on CV</span>
+      </div>
+      <div class="chat-launcher-sparkle">✦</div>
+    </button>
+
+    <div id="chat-window" class="chat-window-panel" aria-hidden="true">
+      <div class="chat-header">
+        <div class="chat-header-info">
+          <div class="chat-header-avatar-box">
+            <img src="assets/marina-portrait.jpg" alt="Marina Mateos" class="chat-header-avatar">
+            <span class="online-indicator"></span>
+          </div>
+          <div>
+            <h4 class="chat-header-name">Marina AI Assistant</h4>
+            <span class="chat-header-status">Verified Knowledge &bull; Source: CV</span>
+          </div>
+        </div>
+        <div class="chat-header-actions">
+          <button id="chat-reset-btn" class="btn-chat-header-icon" title="Reset conversation" aria-label="Reset conversation">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+          </button>
+          <button id="chat-close-btn" class="btn-chat-header-icon" title="Close chat window" aria-label="Close chat window">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="chat-suggestions-bar">
+        <span class="suggestions-label">Click a question to ask:</span>
+        <div class="suggestion-chips-scroll">
+          <button class="chat-chip" data-query="Tell me about Marina">Tell me about Marina</button>
+          <button class="chat-chip" data-query="What marketing experience does she have?">Marketing experience?</button>
+          <button class="chat-chip" data-query="What data tools does she use?">Data tools &amp; BI?</button>
+          <button class="chat-chip" data-query="What is her role at IVECO?">IVECO Group role?</button>
+          <button class="chat-chip" data-query="Where did she study in Perth, Australia?">Perth &amp; Australia?</button>
+          <button class="chat-chip" data-query="How can I contact her?">How to contact?</button>
+        </div>
+      </div>
+
+      <div id="chat-messages-container" class="chat-messages-area" role="log" aria-live="polite">
         <div class="chat-msg bot-msg">
           <div class="msg-avatar">✦</div>
           <div class="msg-bubble">
-            <p><strong>Conversation reset!</strong> 👋 Ask me anything about Marina's CV, IVECO Group role, Perth exchange, or data analytics tools.</p>
+            <p><strong>Hello! I'm Marina's portfolio assistant.</strong> 👋</p>
+            <p>I can answer any questions about her marketing experience at <strong>IVECO Group</strong>, <strong>AD Education</strong> and <strong>Carrefour</strong>, her degrees at <strong>ESIC</strong> and <strong>Edith Cowan University (Perth)</strong>, and her technical tools (<strong>Power BI, SQL &amp; Python</strong>).</p>
+            <p class="msg-sub">Click any suggestion above or type your question below!</p>
             <span class="msg-time">Just now</span>
           </div>
         </div>
-      `;
-    });
-  }
-});
+      </div>
+
+      <div id="chat-typing-indicator" class="chat-typing-row" aria-hidden="true">
+        <div class="typing-avatar">✦</div>
+        <div class="typing-bubble">
+          <span class="typing-dot"></span>
+          <span class="typing-dot"></span>
+          <span class="typing-dot"></span>
+        </div>
+      </div>
+
+      <div class="chat-input-area">
+        <form id="chat-form" class="chat-form">
+          <input type="text" id="chat-input-field" class="chat-input" placeholder="Ask a question about Marina's CV..." autocomplete="off" aria-label="Type your question">
+          <button type="submit" id="chat-send-btn" class="chat-send-btn" aria-label="Send question">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+          </button>
+        </form>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Notification Toast Container -->
+  <div id="toast-container" class="toast-wrapper" aria-live="polite"></div>
+
+  <!-- Scripts -->
+  <script src="script.js"></script>
+</body>
+</html>
