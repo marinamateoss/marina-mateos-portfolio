@@ -2481,3 +2481,30 @@ ul {
     grid-template-columns: 1fr;
   }
 }
+
+/* ==========================================================================
+   CURSOR PERSONALIZADO CON EMOTICONOS POR SECCIÓN
+   ========================================================================== */
+.custom-emoji-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  z-index: 9999;
+  font-size: 1.35rem;
+  line-height: 1;
+  user-select: none;
+  transform: translate3d(-100px, -100px, 0);
+  transition: transform 0.08s ease-out, opacity 0.2s ease, scale 0.2s ease;
+  filter: drop-shadow(0 3px 6px rgba(140, 74, 115, 0.25));
+}
+
+.custom-emoji-cursor.is-hovering {
+  scale: 1.28;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .custom-emoji-cursor {
+    display: none !important;
+  }
+}
