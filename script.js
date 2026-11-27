@@ -1,970 +1,725 @@
-/**
- * MARINA MATEOS — PORTFOLIO INTERACTIVE CONTROLLER
- * High-performance, zero-dependency ES6 application
- * Features:
- * - Homepage Video Player with custom controls & preview image
- * - Smooth navigation & active section highlighting
- * - Floating Back to Top button
- * - Conversational AI Chatbot with friendly suggested questions
- * - CV preview modal & direct download
- * - Interactive project showcase with case studies
- * - Live Darwin, NT (ACST) clock
- */
-
-document.addEventListener('DOMContentLoaded', () => {
-  initScrollAnimations();
-  initNavigation();
-  initBackToTop();
-  initVideoPlayer();
-  initCvModals();
-  initProjectShowcase();
-  initChatbot();
-  initContactForm();
-  initDarwinTime();
-});
-
 /* ==========================================================================
-   1. SCROLL REVEAL ANIMATIONS & PROGRESS TRACKING
+   MARINA MATEOS PORTFOLIO — INTERACTIVE FUNCTIONALITY (script.js)
    ========================================================================== */
-function initScrollAnimations() {
-  const reveals = document.querySelectorAll('.reveal-on-scroll');
-  const progressBar = document.getElementById('scroll-progress');
-  const expProgressLine = document.getElementById('exp-progress-line');
-  const expSection = document.getElementById('experience');
 
-  if ('IntersectionObserver' in window) {
-    const observerOptions = {
-      root: null,
-      rootMargin: '0px 0px -50px 0px',
-      threshold: 0.1
-    };
+document.addEventListener("DOMContentLoaded", () => {
+  /* ------------------------------------------------------------------------
+     1. SCROLL PROGRESS BAR & BACK-TO-TOP BUTTON
+     ------------------------------------------------------------------------ */
+  const scrollProgress = document.getElementById("scroll-progress");
+  const backToTopBtn = document.getElementById("back-to-top-btn");
 
-    const revealObserver = new IntersectionObserver((entries, obs) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('is-visible');
-          obs.unobserve(entry.target);
-        }
-      });
-    }, observerOptions);
-
-    reveals.forEach(el => revealObserver.observe(el));
-  } else {
-    reveals.forEach(el => el.classList.add('is-visible'));
-  }
-
-  // Scroll event for top progress bar & timeline fill
-  window.addEventListener('scroll', () => {
+  const handleScroll = () => {
     const scrollTop = window.scrollY || document.documentElement.scrollTop;
-    const docHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
-    const scrollPercent = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+    const docHeight =
+      document.documentElement.scrollHeight -
+      document.documentElement.clientHeight;
+    const progress = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
 
-    if (progressBar) {
-      progressBar.style.width = `${scrollPercent}%`;
+    if (scrollProgress) {
+      scrollProgress.style.width = `${progress}%`;
     }
 
-    if (expSection && expProgressLine) {
+    if (backToTopBtn) {
+      if (scrollTop > 400) {
+        backToTopBtn.classList.add("visible");
+      } else {
+        backToTopBtn.classList.remove("visible");
+      }
+    }
+
+    const expSection = document.getElementById("experience");
+    const expLine = document.getElementById("exp-progress-line");
+    if (expSection && expLine) {
       const rect = expSection.getBoundingClientRect();
       const windowHeight = window.innerHeight;
-      
       if (rect.top < windowHeight && rect.bottom > 0) {
-        const totalHeight = rect.height;
-        const visibleProgress = Math.min(Math.max((windowHeight * 0.7 - rect.top) / totalHeight, 0), 1);
-        expProgressLine.style.height = `${visibleProgress * 100}%`;
+        const total = rect.height;
+        const scrolled = Math.min(Math.max(windowHeight * 0.5 - rect.top, 0), total);
+        expLine.style.height = `${(scrolled / total) * 100}%`;
       }
     }
-  }, { passive: true });
-}
+  };
 
-/* ==========================================================================
-   2. NAVIGATION & ACTIVE SECTION HIGHLIGHTING (SMOOTH SCROLL)
-   ========================================================================== */
-function initNavigation() {
-  const pillNav = document.querySelector('.pill-nav');
-  const navLinks = document.querySelectorAll('.nav-link');
-  const sections = document.querySelectorAll('main section[id]');
-  const mobileToggle = document.getElementById('mobile-menu-toggle');
-  const mobileMenu = document.getElementById('mobile-menu');
-  const mobileCloseBtn = document.getElementById('mobile-drawer-close');
-  const mobileBackdrop = document.getElementById('mobile-drawer-close-area');
-  const mobileLinks = document.querySelectorAll('.mobile-link');
+  window.addEventListener("scroll", handleScroll, { passive: true });
+  handleScroll();
 
-  // Pill navbar elevation on scroll
-  window.addEventListener('scroll', () => {
-    if (window.scrollY > 40) {
-      pillNav?.classList.add('nav-scrolled');
-    } else {
-      pillNav?.classList.remove('nav-scrolled');
+  if (backToTopBtn) {
+    backToTopBtn.addEventListener("click", () => {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     2. MOBILE DRAWER NAVIGATION
+     ------------------------------------------------------------------------ */
+  const mobileToggle = document.getElementById("mobile-menu-toggle");
+  const mobileDrawer = document.getElementById("mobile-menu");
+  const mobileClose = document.getElementById("mobile-drawer-close");
+  const mobileCloseArea = document.getElementById("mobile-drawer-close-area");
+  const mobileLinks = document.querySelectorAll(".mobile-link");
+
+  const openMobileDrawer = () => {
+    if (!mobileDrawer) return;
+    mobileDrawer.classList.add("open");
+    mobileDrawer.setAttribute("aria-hidden", "false");
+    if (mobileToggle) mobileToggle.setAttribute("aria-expanded", "true");
+    document.body.style.overflow = "hidden";
+  };
+
+  const closeMobileDrawer = () => {
+    if (!mobileDrawer) return;
+    mobileDrawer.classList.remove("open");
+    mobileDrawer.setAttribute("aria-hidden", "true");
+    if (mobileToggle) mobileToggle.setAttribute("aria-expanded", "false");
+    document.body.style.overflow = "";
+  };
+
+  if (mobileToggle) mobileToggle.addEventListener("click", openMobileDrawer);
+  if (mobileClose) mobileClose.addEventListener("click", closeMobileDrawer);
+  if (mobileCloseArea) mobileCloseArea.addEventListener("click", closeMobileDrawer);
+  mobileLinks.forEach((link) => link.addEventListener("click", closeMobileDrawer));
+
+  /* ------------------------------------------------------------------------
+     3. LIVE DARWIN (ACST) CLOCK INDICATOR
+     ------------------------------------------------------------------------ */
+  const updateDarwinTime = () => {
+    const now = new Date();
+    const formatter = new Intl.DateTimeFormat("en-AU", {
+      timeZone: "Australia/Darwin",
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: false,
+    });
+    const darwinTime = formatter.format(now);
+
+    const heroTimeEl = document.getElementById("darwin-time-indicator");
+    const cardTimeEl = document.getElementById("card-darwin-time");
+
+    if (heroTimeEl) heroTimeEl.textContent = `ACST (Darwin): ${darwinTime}`;
+    if (cardTimeEl) cardTimeEl.textContent = `ACST Timezone (UTC+9:30) • ${darwinTime}`;
+  };
+
+  updateDarwinTime();
+  setInterval(updateDarwinTime, 30000);
+
+  /* ------------------------------------------------------------------------
+     4. HERO MEDIA SWITCHER (VIDEO INTRO <-> PORTRAIT & ID) + CUSTOM VIDEO PLAYER
+     ------------------------------------------------------------------------ */
+  const tabVideo = document.getElementById("media-tab-video");
+  const tabPhoto = document.getElementById("media-tab-photo");
+  const viewVideo = document.getElementById("media-view-video");
+  const viewPhoto = document.getElementById("media-view-photo");
+  const heroWatchVideoBtn = document.getElementById("hero-watch-video-btn");
+
+  const videoEl = document.getElementById("intro-video-element");
+  const overlayPlayBtn = document.getElementById("video-overlay-play-btn");
+  const ctrlPlayBtn = document.getElementById("video-ctrl-play");
+  const iconPlay = document.getElementById("ctrl-icon-play");
+  const iconPause = document.getElementById("ctrl-icon-pause");
+  const scrubberTrack = document.getElementById("video-scrubber-track");
+  const scrubberFill = document.getElementById("video-scrubber-fill");
+  const timeDisplay = document.getElementById("video-time-display");
+  const ctrlMuteBtn = document.getElementById("video-ctrl-mute");
+  const iconVolOn = document.getElementById("ctrl-icon-vol-on");
+  const iconVolOff = document.getElementById("ctrl-icon-vol-off");
+  const ctrlFullscreenBtn = document.getElementById("video-ctrl-fullscreen");
+
+  const switchToVideoTab = (autoPlay = false) => {
+    if (!tabVideo || !tabPhoto || !viewVideo || !viewPhoto) return;
+    tabVideo.classList.add("active");
+    tabVideo.setAttribute("aria-selected", "true");
+    tabPhoto.classList.remove("active");
+    tabPhoto.setAttribute("aria-selected", "false");
+
+    viewVideo.classList.add("active");
+    viewPhoto.classList.remove("active");
+
+    if (autoPlay && videoEl) {
+      videoEl.play().catch(() => {});
     }
-  }, { passive: true });
+  };
 
-  // Smooth scroll with proper offset compensation for all hash links
-  document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-    anchor.addEventListener('click', function(e) {
-      const targetId = this.getAttribute('href');
-      if (targetId === '#') return;
-      
-      const targetElement = document.querySelector(targetId);
-      if (targetElement) {
-        e.preventDefault();
-        const headerOffset = 90;
-        const elementPosition = targetElement.getBoundingClientRect().top;
-        const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
+  const switchToPhotoTab = () => {
+    if (!tabVideo || !tabPhoto || !viewVideo || !viewPhoto) return;
+    tabPhoto.classList.add("active");
+    tabPhoto.setAttribute("aria-selected", "true");
+    tabVideo.classList.remove("active");
+    tabVideo.setAttribute("aria-selected", "false");
 
-        window.scrollTo({
-          top: offsetPosition,
-          behavior: 'smooth'
-        });
+    viewPhoto.classList.add("active");
+    viewVideo.classList.remove("active");
+
+    if (videoEl && !videoEl.paused) {
+      videoEl.pause();
+    }
+  };
+
+  if (tabVideo) tabVideo.addEventListener("click", () => switchToVideoTab(false));
+  if (tabPhoto) tabPhoto.addEventListener("click", switchToPhotoTab);
+  if (heroWatchVideoBtn) {
+    heroWatchVideoBtn.addEventListener("click", () => {
+      switchToVideoTab(true);
+      const visualCard = document.querySelector(".hero-visual");
+      if (visualCard) visualCard.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+  }
+
+  const formatSeconds = (sec) => {
+    if (isNaN(sec) || !isFinite(sec)) return "0:00";
+    const m = Math.floor(sec / 60);
+    const s = Math.floor(sec % 60);
+    return `${m}:${s < 10 ? "0" : ""}${s}`;
+  };
+
+  const togglePlayPause = () => {
+    if (!videoEl) return;
+    if (videoEl.paused || videoEl.ended) {
+      videoEl.play().catch(() => {});
+    } else {
+      videoEl.pause();
+    }
+  };
+
+  if (videoEl) {
+    videoEl.addEventListener("click", togglePlayPause);
+    if (overlayPlayBtn) overlayPlayBtn.addEventListener("click", togglePlayPause);
+    if (ctrlPlayBtn) ctrlPlayBtn.addEventListener("click", togglePlayPause);
+
+    videoEl.addEventListener("play", () => {
+      if (overlayPlayBtn) overlayPlayBtn.style.display = "none";
+      if (iconPlay) iconPlay.style.display = "none";
+      if (iconPause) iconPause.style.display = "block";
+    });
+
+    videoEl.addEventListener("pause", () => {
+      if (overlayPlayBtn) overlayPlayBtn.style.display = "flex";
+      if (iconPlay) iconPlay.style.display = "block";
+      if (iconPause) iconPause.style.display = "none";
+    });
+
+    videoEl.addEventListener("ended", () => {
+      if (overlayPlayBtn) overlayPlayBtn.style.display = "flex";
+      if (iconPlay) iconPlay.style.display = "block";
+      if (iconPause) iconPause.style.display = "none";
+    });
+
+    videoEl.addEventListener("loadedmetadata", () => {
+      if (timeDisplay) {
+        timeDisplay.textContent = `0:00 / ${formatSeconds(videoEl.duration)}`;
       }
     });
-  });
 
-  // Active section indicator using IntersectionObserver
-  if ('IntersectionObserver' in window) {
-    const navObserver = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          const currentId = entry.target.getAttribute('id');
-          navLinks.forEach(link => {
-            const href = link.getAttribute('href').replace('#', '');
-            if (href === currentId) {
-              link.classList.add('active');
-            } else {
-              link.classList.remove('active');
-            }
-          });
+    videoEl.addEventListener("timeupdate", () => {
+      if (videoEl.duration) {
+        const pct = (videoEl.currentTime / videoEl.duration) * 100;
+        if (scrubberFill) scrubberFill.style.width = `${pct}%`;
+        if (timeDisplay) {
+          timeDisplay.textContent = `${formatSeconds(videoEl.currentTime)} / ${formatSeconds(videoEl.duration)}`;
+        }
+      }
+    });
+
+    if (scrubberTrack) {
+      scrubberTrack.addEventListener("click", (e) => {
+        if (!videoEl.duration) return;
+        const rect = scrubberTrack.getBoundingClientRect();
+        const clickRatio = Math.min(Math.max((e.clientX - rect.left) / rect.width, 0), 1);
+        videoEl.currentTime = clickRatio * videoEl.duration;
+      });
+    }
+
+    if (ctrlMuteBtn) {
+      ctrlMuteBtn.addEventListener("click", () => {
+        videoEl.muted = !videoEl.muted;
+        if (iconVolOn) iconVolOn.style.display = videoEl.muted ? "none" : "block";
+        if (iconVolOff) iconVolOff.style.display = videoEl.muted ? "block" : "none";
+      });
+    }
+
+    if (ctrlFullscreenBtn) {
+      ctrlFullscreenBtn.addEventListener("click", () => {
+        if (videoEl.requestFullscreen) {
+          videoEl.requestFullscreen();
+        } else if (videoEl.webkitRequestFullscreen) {
+          videoEl.webkitRequestFullscreen();
         }
       });
-    }, {
-      rootMargin: '-30% 0px -60% 0px',
-      threshold: 0
-    });
-
-    sections.forEach(sec => navObserver.observe(sec));
-  }
-
-  // Mobile Drawer Controls
-  function openMobileMenu() {
-    mobileMenu?.classList.add('open');
-    mobileToggle?.setAttribute('aria-expanded', 'true');
-    document.body.style.overflow = 'hidden';
-  }
-
-  function closeMobileMenu() {
-    mobileMenu?.classList.remove('open');
-    mobileToggle?.setAttribute('aria-expanded', 'false');
-    document.body.style.overflow = '';
-  }
-
-  mobileToggle?.addEventListener('click', openMobileMenu);
-  mobileCloseBtn?.addEventListener('click', closeMobileMenu);
-  mobileBackdrop?.addEventListener('click', closeMobileMenu);
-
-  mobileLinks.forEach(link => {
-    link.addEventListener('click', closeMobileMenu);
-  });
-}
-
-/* ==========================================================================
-   3. BACK TO TOP BUTTON
-   ========================================================================== */
-function initBackToTop() {
-  const backToTopBtn = document.getElementById('back-to-top-btn');
-  if (!backToTopBtn) return;
-
-  window.addEventListener('scroll', () => {
-    if (window.scrollY > 380) {
-      backToTopBtn.classList.add('visible');
-    } else {
-      backToTopBtn.classList.remove('visible');
-    }
-  }, { passive: true });
-
-  backToTopBtn.addEventListener('click', () => {
-    window.scrollTo({
-      top: 0,
-      behavior: 'smooth'
-    });
-  });
-}
-
-/* ==========================================================================
-   4. HOMEPAGE VIDEO PLAYER & MEDIA SWITCHER
-   ========================================================================== */
-function initVideoPlayer() {
-  const tabVideo = document.getElementById('media-tab-video');
-  const tabPhoto = document.getElementById('media-tab-photo');
-  const viewVideo = document.getElementById('media-view-video');
-  const viewPhoto = document.getElementById('media-view-photo');
-  const heroWatchBtn = document.getElementById('hero-watch-video-btn');
-
-  const video = document.getElementById('intro-video-element');
-  const overlayPlayBtn = document.getElementById('video-overlay-play-btn');
-  const ctrlPlayBtn = document.getElementById('video-ctrl-play');
-  const iconPlay = document.getElementById('ctrl-icon-play');
-  const iconPause = document.getElementById('ctrl-icon-pause');
-  const scrubberTrack = document.getElementById('video-scrubber-track');
-  const scrubberFill = document.getElementById('video-scrubber-fill');
-  const timeDisplay = document.getElementById('video-time-display');
-  const ctrlMuteBtn = document.getElementById('video-ctrl-mute');
-  const iconVolOn = document.getElementById('ctrl-icon-vol-on');
-  const iconVolOff = document.getElementById('ctrl-icon-vol-off');
-  const ctrlFullscreenBtn = document.getElementById('video-ctrl-fullscreen');
-
-  // Media Switcher Tabs
-  function setMediaView(view) {
-    if (view === 'video') {
-      tabVideo?.classList.add('active');
-      tabVideo?.setAttribute('aria-selected', 'true');
-      tabPhoto?.classList.remove('active');
-      tabPhoto?.setAttribute('aria-selected', 'false');
-
-      viewVideo?.classList.add('active');
-      viewPhoto?.classList.remove('active');
-    } else {
-      tabPhoto?.classList.add('active');
-      tabPhoto?.setAttribute('aria-selected', 'true');
-      tabVideo?.classList.remove('active');
-      tabVideo?.setAttribute('aria-selected', 'false');
-
-      viewPhoto?.classList.add('active');
-      viewVideo?.classList.remove('active');
-      
-      // Pause video when switching to photo
-      if (video && !video.paused) {
-        video.pause();
-      }
     }
   }
 
-  tabVideo?.addEventListener('click', () => setMediaView('video'));
-  tabPhoto?.addEventListener('click', () => setMediaView('photo'));
-
-  // Hero "Watch Video Intro" CTA Button
-  heroWatchBtn?.addEventListener('click', (e) => {
-    e.preventDefault();
-    setMediaView('video');
-
-    // Smooth scroll to video on mobile if needed
-    if (window.innerWidth < 1024) {
-      viewVideo?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }
-
-    if (video) {
-      if (video.paused) {
-        video.play().then(() => {
-          overlayPlayBtn?.classList.add('is-playing');
-          updatePlayIcons(true);
-        }).catch(() => {
-          // Fallback if browser requires unmuted interaction
-          video.muted = true;
-          video.play();
+  /* ------------------------------------------------------------------------
+     5. SCROLL REVEAL ANIMATIONS (INTERSECTION OBSERVER)
+     ------------------------------------------------------------------------ */
+  const revealElements = document.querySelectorAll(".reveal-on-scroll");
+  if ("IntersectionObserver" in window) {
+    const revealObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            revealObserver.unobserve(entry.target);
+          }
         });
-      }
-    }
-  });
-
-  if (!video) return;
-
-  function updatePlayIcons(isPlaying) {
-    if (isPlaying) {
-      if (iconPlay) iconPlay.style.display = 'none';
-      if (iconPause) iconPause.style.display = 'block';
-      overlayPlayBtn?.classList.add('is-playing');
-    } else {
-      if (iconPlay) iconPlay.style.display = 'block';
-      if (iconPause) iconPause.style.display = 'none';
-      overlayPlayBtn?.classList.remove('is-playing');
-    }
+      },
+      { threshold: 0.12 }
+    );
+    revealElements.forEach((el) => revealObserver.observe(el));
+  } else {
+    revealElements.forEach((el) => el.classList.add("is-visible"));
   }
 
-  function togglePlay() {
-    if (video.paused) {
-      video.play().then(() => {
-        updatePlayIcons(true);
-      }).catch(err => {
-        console.warn('Playback error:', err);
+  /* ------------------------------------------------------------------------
+     6. PROJECTS CATEGORY FILTERING
+     ------------------------------------------------------------------------ */
+  const filterBtns = document.querySelectorAll(".filter-btn");
+  const projectCards = document.querySelectorAll(".project-card");
+
+  filterBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      filterBtns.forEach((b) => {
+        b.classList.remove("active");
+        b.setAttribute("aria-selected", "false");
       });
-    } else {
-      video.pause();
-      updatePlayIcons(false);
-    }
-  }
+      btn.classList.add("active");
+      btn.setAttribute("aria-selected", "true");
 
-  // Play button clicks
-  overlayPlayBtn?.addEventListener('click', togglePlay);
-  ctrlPlayBtn?.addEventListener('click', togglePlay);
-  video.addEventListener('click', togglePlay);
+      const filterValue = btn.getAttribute("data-filter");
 
-  video.addEventListener('play', () => updatePlayIcons(true));
-  video.addEventListener('pause', () => updatePlayIcons(false));
-  video.addEventListener('ended', () => {
-    updatePlayIcons(false);
-    if (scrubberFill) scrubberFill.style.width = '100%';
-  });
-
-  // Time formatting helper
-  function formatTime(seconds) {
-    if (isNaN(seconds)) return '0:00';
-    const m = Math.floor(seconds / 60);
-    const s = Math.floor(seconds % 60);
-    return `${m}:${s < 10 ? '0' : ''}${s}`;
-  }
-
-  // Progress Bar updates
-  video.addEventListener('timeupdate', () => {
-    if (!video.duration) return;
-    const progress = (video.currentTime / video.duration) * 100;
-    if (scrubberFill) scrubberFill.style.width = `${progress}%`;
-    if (timeDisplay) {
-      timeDisplay.textContent = `${formatTime(video.currentTime)} / ${formatTime(video.duration)}`;
-    }
-  });
-
-  video.addEventListener('loadedmetadata', () => {
-    if (timeDisplay) {
-      timeDisplay.textContent = `0:00 / ${formatTime(video.duration)}`;
-    }
-  });
-
-  // Scrubber seeking
-  scrubberTrack?.addEventListener('click', (e) => {
-    const rect = scrubberTrack.getBoundingClientRect();
-    const pos = (e.clientX - rect.left) / rect.width;
-    if (video.duration) {
-      video.currentTime = pos * video.duration;
-    }
-  });
-
-  // Mute / Unmute
-  ctrlMuteBtn?.addEventListener('click', () => {
-    video.muted = !video.muted;
-    if (video.muted) {
-      if (iconVolOn) iconVolOn.style.display = 'none';
-      if (iconVolOff) iconVolOff.style.display = 'block';
-    } else {
-      if (iconVolOn) iconVolOn.style.display = 'block';
-      if (iconVolOff) iconVolOff.style.display = 'none';
-    }
-  });
-
-  // Fullscreen
-  ctrlFullscreenBtn?.addEventListener('click', () => {
-    const playerWrapper = video.closest('.video-player-wrapper') || video;
-    if (!document.fullscreenElement) {
-      if (playerWrapper.requestFullscreen) {
-        playerWrapper.requestFullscreen();
-      } else if (video.webkitRequestFullscreen) {
-        video.webkitRequestFullscreen();
-      }
-    } else {
-      if (document.exitFullscreen) {
-        document.exitFullscreen();
-      }
-    }
-  });
-}
-
-/* ==========================================================================
-   5. CV PREVIEW MODAL & ACTIONS
-   ========================================================================== */
-function initCvModals() {
-  const cvModal = document.getElementById('cv-modal');
-  const cvModalCloseBtn = document.getElementById('cv-modal-close-btn');
-  const cvModalBackdrop = document.getElementById('cv-modal-close-backdrop');
-  
-  const triggerIds = [
-    'nav-preview-cv-btn',
-    'hero-preview-cv-btn',
-    'mobile-preview-cv-btn',
-    'banner-preview-cv-btn',
-    'contact-preview-cv-btn',
-    'footer-preview-cv-btn'
-  ];
-
-  triggerIds.forEach(id => {
-    const btn = document.getElementById(id);
-    if (btn) {
-      btn.addEventListener('click', (e) => {
-        e.preventDefault();
-        openCvModal();
-      });
-    }
-  });
-
-  function openCvModal() {
-    if (cvModal) {
-      cvModal.classList.add('open');
-      document.body.style.overflow = 'hidden';
-      switchCvTab('embed');
-    }
-  }
-
-  function closeCvModal() {
-    if (cvModal) {
-      cvModal.classList.remove('open');
-      document.body.style.overflow = '';
-    }
-  }
-
-  cvModalCloseBtn?.addEventListener('click', closeCvModal);
-  cvModalBackdrop?.addEventListener('click', closeCvModal);
-
-  window.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && cvModal?.classList.contains('open')) {
-      closeCvModal();
-    }
-  });
-
-  // Modal Tab Switching (PDF Embed vs Structured Clean Text)
-  const tabEmbedBtn = document.getElementById('tab-embed-btn');
-  const tabStructuredBtn = document.getElementById('tab-structured-btn');
-  const tabEmbedPanel = document.getElementById('tab-embed-panel');
-  const tabStructuredPanel = document.getElementById('tab-structured-panel');
-
-  function switchCvTab(targetTab) {
-    if (targetTab === 'embed') {
-      tabEmbedBtn?.classList.add('active');
-      tabStructuredBtn?.classList.remove('active');
-      tabEmbedPanel?.classList.add('active');
-      tabStructuredPanel?.classList.remove('active');
-    } else {
-      tabStructuredBtn?.classList.add('active');
-      tabEmbedBtn?.classList.remove('active');
-      tabStructuredPanel?.classList.add('active');
-      tabEmbedPanel?.classList.remove('active');
-    }
-  }
-
-  tabEmbedBtn?.addEventListener('click', () => switchCvTab('embed'));
-  tabStructuredBtn?.addEventListener('click', () => switchCvTab('structured'));
-}
-
-/* ==========================================================================
-   6. PROJECTS SHOWCASE: FILTERING & DETAILED CASE STUDY MODAL
-   ========================================================================== */
-const PROJECT_DETAILS = {
-  'iveco-crm': {
-    title: 'IVECO Dealer CRM Enablement & Power BI Intelligence',
-    category: 'CRM &bull; BI Intelligence',
-    icon: '📊',
-    company: 'IVECO Group (Jun 2026 – Present)',
-    summary: 'Transforming dealer network engagement through structured CRM workflows, customer data compliance audits, and actionable Power BI dashboards.',
-    challenge: 'A dispersed commercial vehicle dealership network required uniform CRM adoption, consistent lead follow-ups, and executive visibility over nationwide marketing KPIs.',
-    actions: [
-      'Delivered structured CRM training directly to dealership teams, embedding standard customer records and consistent follow-up practices.',
-      'Audited CRM customer databases to monitor data quality and compliance, successfully identifying gaps and optimization areas.',
-      'Engineered interactive Power BI dashboards to track dealer performance metrics, giving leadership clear visibility into customer engagement pipelines.',
-      'Contributed to brand campaigns and customer communications that reinforced brand visibility and customer retention.'
-    ],
-    tools: ['Power BI', 'CRM Database Management', 'Data Governance', 'Dealer Network Training', 'KPI Reporting'],
-    impact: 'Established standardized record keeping across the network and unlocked real-time visibility for data-informed marketing decisions.'
-  },
-  'ad-education': {
-    title: 'CES Photography Exhibition & Multi-Brand Creative Showcases',
-    category: 'Campaigns &bull; Events',
-    icon: '🎨',
-    company: 'AD Education (Feb 2026 – May 2026)',
-    summary: 'Multi-channel promotional campaigns, social media copywriting, and targeted HubSpot email journeys for major creative arts exhibitions.',
-    challenge: 'Engaging prospective students, creative audiences, and industry guests for high-profile exhibitions including CES Photography Exhibition 2026, The Next You Vol. II, and Clase Zero 2026.',
-    actions: [
-      'Built segmented contact lists and orchestrated personalized HubSpot email journeys for prospective attendees and lead follow-up.',
-      'Authored audience-centric copy and social media content to bring exhibition brands to life across digital channels.',
-      'Monitored paid-media campaigns, lead acquisition rates, and engagement metrics to review campaign performance and recommend live optimizations.'
-    ],
-    tools: ['HubSpot CRM', 'Email Segmentation', 'Copywriting & Social Media', 'Event Promotion', 'Paid Media Tracking'],
-    impact: 'Maximized event footfall and strengthened student lead pipelines through consistent, compelling brand storytelling.'
-  },
-  'carrefour-analytics': {
-    title: 'Category Demand Modeling & Assortment Optimization',
-    category: 'Data Science &bull; FMCG Retail',
-    icon: '📈',
-    company: 'Carrefour Spain (Sep 2025 – Feb 2026)',
-    summary: 'Data-driven category management applying SQL, Python, and advanced Excel to forecast consumer demand and optimize supermarket shelf assortment.',
-    challenge: 'Managing high-velocity perishable dairy products across retail stores, requiring balanced inventory levels, pricing competitiveness, and responsive supplier performance.',
-    actions: [
-      'Queried and synthesized sales, pricing, and product performance datasets using SQL, Python, and Excel to pinpoint growth trends.',
-      'Maintained category KPI dashboards to support demand forecasting, inventory rebalancing, and optimal shelf assortment decisions.',
-      'Conducted competitor price indexing and evaluated promotional lift to guide joint marketing agreements with suppliers.'
-    ],
-    tools: ['SQL', 'Python', 'Advanced Excel Modeling', 'Demand Forecasting', 'Assortment Strategy'],
-    impact: 'Provided quantitative backing for category growth decisions and reduced stockout occurrences through analytical forecasting.'
-  },
-  'freelance-content': {
-    title: 'Audience-Focused Digital Content & Storytelling',
-    category: 'Creative Strategy &bull; Content',
-    icon: '✨',
-    company: 'Independent (Apr 2025 – Present)',
-    summary: 'Partnering directly with businesses to craft bespoke digital content tailored to specific audience demographics and brand identities.',
-    challenge: 'Different clients possess distinct customer archetypes requiring customized messaging styles that retain brand authenticity across diverse platforms.',
-    actions: [
-      'Conducted audience and tone-of-voice research to translate client briefs into cohesive digital narratives.',
-      'Produced engaging copywriting and multimedia assets designed to foster meaningful customer dialogue and brand awareness.'
-    ],
-    tools: ['Digital Storytelling', 'Brand Messaging', 'Creative Strategy', 'Client Collaboration'],
-    impact: 'Delivered versatile, high-engagement content campaigns that met tailored client business goals.'
-  },
-  'luzdostres-leads': {
-    title: 'Direct Customer Activation & Lead Qualification Pipeline',
-    category: 'Field Marketing &bull; Sales Handover',
-    icon: '🎯',
-    company: 'LuzDosTres (Sep 2023 – Dec 2023)',
-    summary: 'Direct face-to-face consumer engagement, on-site lead qualification, and structured sales team pipeline handoffs.',
-    challenge: 'Approaching and capturing qualified prospective customers in dynamic public venues and ensuring rapid coordination with sales representatives.',
-    actions: [
-      'Delivered consultative face-to-face brand demonstrations educating consumers on key product benefits.',
-      'Qualified interested prospects on criteria-based checklists and coordinated swift follow-ups with the sales pipeline.'
-    ],
-    tools: ['Face-to-Face Engagement', 'Lead Qualification', 'Sales Pipeline Coordination', 'Brand Representation'],
-    impact: 'Strengthened the sales pipeline by delivering thoroughly pre-qualified leads and enhancing real-time brand visibility.'
-  }
-};
-
-function initProjectShowcase() {
-  const filterBtns = document.querySelectorAll('.filter-btn');
-  const projectCards = document.querySelectorAll('.project-card');
-
-  filterBtns.forEach(btn => {
-    btn.addEventListener('click', () => {
-      filterBtns.forEach(b => {
-        b.classList.remove('active');
-        b.setAttribute('aria-selected', 'false');
-      });
-      btn.classList.add('active');
-      btn.setAttribute('aria-selected', 'true');
-
-      const filterValue = btn.getAttribute('data-filter');
-
-      projectCards.forEach(card => {
-        const cardCategory = card.getAttribute('data-category');
-        if (filterValue === 'all' || cardCategory === filterValue) {
-          card.classList.remove('is-hidden');
-          card.classList.add('is-visible');
+      projectCards.forEach((card) => {
+        const category = card.getAttribute("data-category");
+        if (filterValue === "all" || category === filterValue) {
+          card.style.display = "";
+          requestAnimationFrame(() => card.classList.add("is-visible"));
         } else {
-          card.classList.add('is-hidden');
+          card.style.display = "none";
         }
       });
     });
   });
 
-  // Project Modal Handling
-  const projectModal = document.getElementById('project-modal');
-  const projectModalCloseBtn = document.getElementById('project-modal-close-btn');
-  const projectModalBackdrop = document.getElementById('project-modal-close-backdrop');
-  const projectModalDismissBtn = document.getElementById('project-modal-dismiss-btn');
-  const modalIcon = document.getElementById('project-modal-icon');
-  const modalCategory = document.getElementById('project-modal-category');
-  const modalTitle = document.getElementById('project-modal-title');
-  const modalContent = document.getElementById('project-modal-body-content');
+  /* ------------------------------------------------------------------------
+     7. PROJECT CASE STUDY DETAIL MODAL
+     ------------------------------------------------------------------------ */
+  const projectData = {
+    "iveco-crm": {
+      icon: "📊",
+      category: "CRM • BI Intelligence",
+      title: "IVECO Dealer CRM Enablement & Power BI Intelligence",
+      company: "IVECO Group (Jun 2026 – Present)",
+      overview:
+        "Driving CRM adoption, standardized customer records, and executive Power BI reporting across the commercial vehicle dealership network.",
+      highlights: [
+        "Delivered structured CRM training sessions across dealer teams to standardize lead follow-up and database entry.",
+        "Monitored customer data quality and compliance, resolving gaps across network touchpoints.",
+        "Built and maintained interactive Power BI KPI dashboards supporting data-informed marketing decisions.",
+      ],
+      tools: ["Power BI", "CRM Workflows", "Data Governance", "Dealer Training", "KPI Reporting"],
+    },
+    "ad-education": {
+      icon: "🎨",
+      category: "Campaigns • Events",
+      title: "CES Photography Exhibition & Cultural Showcases",
+      company: "AD Education (Feb 2026 – May 2026)",
+      overview:
+        "Executed multi-channel event promotion, copywriting, and HubSpot lead nurturing journeys for flagship creative arts exhibitions.",
+      highlights: [
+        "Built segmented contact lists and automated email journeys in HubSpot for student lead generation and event follow-up.",
+        "Created social media content and promotional copy for CES Photography Exhibition 2026, The Next You Vol. II, and Clase Zero 2026.",
+        "Tracked paid-media metrics and lead conversions to refine campaign targeting.",
+      ],
+      tools: ["HubSpot CRM", "Email Segmentation", "Event Promotion", "Copywriting", "Paid Media"],
+    },
+    "carrefour-analytics": {
+      icon: "📈",
+      category: "Data Science • FMCG",
+      title: "Category Demand Modeling & Assortment Optimization",
+      company: "Carrefour Spain (Sep 2025 – Feb 2026)",
+      overview:
+        "Quantitative analysis of dairy category sales, competitor pricing, and inventory performance to guide shelf assortment and replenishment.",
+      highlights: [
+        "Extracted and modeled sales, pricing, and stock datasets using SQL, Python, and advanced Excel.",
+        "Maintained category KPI dashboards supporting demand forecasting and assortment decisions.",
+        "Tracked supplier performance and competitor price indexes to identify growth opportunities.",
+      ],
+      tools: ["SQL", "Python", "Advanced Excel", "Demand Forecasting", "Stock Optimization"],
+    },
+    "freelance-content": {
+      icon: "✨",
+      category: "Creative Strategy • Content",
+      title: "Audience-Focused Digital Content & Storytelling",
+      company: "Independent Freelance (Apr 2025 – Present)",
+      overview:
+        "Producing tailored digital content, social narratives, and brand-aligned copywriting adapted to individual client briefs.",
+      highlights: [
+        "Translated strategic client briefs into audience-centric multimedia copy and social assets.",
+        "Maintained consistent brand voice and visual identity across digital channels.",
+      ],
+      tools: ["Content Strategy", "Brand Voice", "Social Adaptation", "Copywriting"],
+    },
+    "luzdostres-leads": {
+      icon: "🎯",
+      category: "Field Marketing • Sales Handover",
+      title: "Direct Customer Activation & Lead Qualification Pipeline",
+      company: "LuzDosTres (Sep 2023 – Dec 2023)",
+      overview:
+        "On-site brand activation and consultative prospect qualification feeding directly into commercial sales follow-up pipelines.",
+      highlights: [
+        "Delivered face-to-face product demonstrations and direct consumer engagement.",
+        "Qualified prospective leads on site and coordinated structured handovers to the sales team.",
+      ],
+      tools: ["Brand Activation", "Lead Qualification", "Sales Pipeline", "Field Marketing"],
+    },
+  };
 
-  const detailButtons = document.querySelectorAll('.btn-project-detail');
+  const projectModal = document.getElementById("project-modal");
+  const projectModalBackdrop = document.getElementById("project-modal-close-backdrop");
+  const projectModalCloseBtn = document.getElementById("project-modal-close-btn");
+  const projectModalDismissBtn = document.getElementById("project-modal-dismiss-btn");
+  const projectDetailBtns = document.querySelectorAll(".btn-project-detail");
 
-  detailButtons.forEach(btn => {
-    btn.addEventListener('click', (e) => {
-      e.preventDefault();
-      const targetId = btn.getAttribute('data-project-target');
-      const data = PROJECT_DETAILS[targetId];
+  const openProjectModal = (key) => {
+    const item = projectData[key];
+    if (!item || !projectModal) return;
 
-      if (data && projectModal) {
-        modalIcon.textContent = data.icon;
-        modalCategory.innerHTML = data.category;
-        modalTitle.textContent = data.title;
+    document.getElementById("project-modal-icon").textContent = item.icon;
+    document.getElementById("project-modal-category").textContent = item.category;
+    document.getElementById("project-modal-title").textContent = item.title;
 
-        modalContent.innerHTML = `
-          <div style="margin-bottom: 1.25rem;">
-            <span style="font-family: var(--font-mono); font-size: 0.8rem; font-weight: 700; color: var(--accent-pink);">${data.company}</span>
-            <p style="font-size: 1rem; color: var(--text-primary); margin-top: 0.5rem; line-height: 1.6;">${data.summary}</p>
-          </div>
-
-          <div style="background: var(--bg-primary); border-radius: var(--radius-md); padding: 1.25rem; margin-bottom: 1.25rem; border: 1px solid var(--border-light);">
-            <h4 style="font-size: 0.88rem; font-weight: 700; color: var(--text-primary); margin-bottom: 0.4rem; font-family: var(--font-mono);">CONTEXT &amp; CHALLENGE</h4>
-            <p style="font-size: 0.9rem; color: var(--text-secondary); line-height: 1.55;">${data.challenge}</p>
-          </div>
-
-          <div style="margin-bottom: 1.25rem;">
-            <h4 style="font-size: 0.88rem; font-weight: 700; color: var(--text-primary); margin-bottom: 0.65rem; font-family: var(--font-mono);">KEY ACTIONS &amp; STRATEGY</h4>
-            <ul style="padding-left: 1.25rem; font-size: 0.9rem; color: var(--text-secondary); line-height: 1.65;">
-              ${data.actions.map(action => `<li style="margin-bottom: 0.35rem;">${action}</li>`).join('')}
-            </ul>
-          </div>
-
-          <div style="margin-bottom: 1.25rem;">
-            <h4 style="font-size: 0.88rem; font-weight: 700; color: var(--text-primary); margin-bottom: 0.5rem; font-family: var(--font-mono);">TOOLS USED</h4>
-            <div style="display: flex; flex-wrap: wrap; gap: 0.4rem;">
-              ${data.tools.map(tool => `<span style="font-family: var(--font-mono); font-size: 0.74rem; background: var(--bg-secondary); padding: 0.25rem 0.6rem; border-radius: 4px; color: var(--text-primary);">${tool}</span>`).join('')}
-            </div>
-          </div>
-
-          <div style="border-top: 1px solid var(--border-light); padding-top: 1rem;">
-            <h4 style="font-size: 0.88rem; font-weight: 700; color: var(--accent-pink); margin-bottom: 0.3rem; font-family: var(--font-mono);">OUTCOME &amp; IMPACT</h4>
-            <p style="font-size: 0.92rem; color: var(--text-primary); font-weight: 600;">${data.impact}</p>
-          </div>
-        `;
-
-        projectModal.classList.add('open');
-        document.body.style.overflow = 'hidden';
-      }
-    });
-  });
-
-  function closeProjectModal() {
-    if (projectModal) {
-      projectModal.classList.remove('open');
-      document.body.style.overflow = '';
-    }
-  }
-
-  projectModalCloseBtn?.addEventListener('click', closeProjectModal);
-  projectModalBackdrop?.addEventListener('click', closeProjectModal);
-  projectModalDismissBtn?.addEventListener('click', closeProjectModal);
-
-  window.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && projectModal?.classList.contains('open')) {
-      closeProjectModal();
-    }
-  });
-}
-
-/* ==========================================================================
-   7. CHATBOT: ASK MARINA AI (CONCISE, FRIENDLY & FACTUAL)
-   ========================================================================== */
-const MARINA_KNOWLEDGE_BASE = [
-  {
-    keywords: ['tell me about marina', 'who is', 'about marina', 'profile', 'summary', 'overview', 'marina mateos'],
-    response: `<strong>Marina Mateos</strong> is a Marketing &amp; CRM Specialist based in <strong>Darwin, NT, Australia</strong>.
-    <br><br>• <strong>Current Role:</strong> Digital Marketing &amp; CRM at <strong>IVECO Group</strong>.
-    <br>• <strong>Dual Foundation:</strong> Bachelor's in Marketing &amp; Data Science qualification from ESIC University (Madrid).
-    <br>• <strong>International Study:</strong> Erasmus+ scholarship at <strong>Edith Cowan University</strong> (Perth, Australia).
-    <br>• <strong>Core Strengths:</strong> Blending campaign creativity with CRM workflows, dealer training, and Power BI/SQL data analytics.`
-  },
-  {
-    keywords: ['marketing experience', 'what marketing', 'campaign', 'experience', 'background', 'career'],
-    response: `Marina has solid cross-industry marketing and CRM experience:
-    <br><br>1. <strong>IVECO Group (Jun 2026 – Present):</strong> Digital Marketing &amp; CRM, dealer network training, data governance, and Power BI KPI dashboards.
-    <br>2. <strong>AD Education (Feb 2026 – May 2026):</strong> HubSpot email campaigns, copywriting, and event promotion for <em>CES Photography Exhibition 2026</em>, <em>The Next You Vol. II</em>, and <em>Clase Zero</em>.
-    <br>3. <strong>Carrefour Spain (Sep 2025 – Feb 2026):</strong> Category Manager Intern (Dairy), pricing models, inventory demand forecasting, SQL &amp; Python analysis.
-    <br>4. <strong>Freelance Content Creator (Apr 2025 – Present):</strong> Audience-focused digital content and bespoke brand messaging.
-    <br>5. <strong>LuzDosTres (Sep 2023 – Dec 2023):</strong> Face-to-face consumer brand activation and qualified lead generation.`
-  },
-  {
-    keywords: ['data tools', 'tools', 'software', 'technology', 'power bi', 'sql', 'python', 'excel', 'bi'],
-    response: `Marina applies quantitative tools to support data-informed decisions:
-    <br><br>• <strong>Business Intelligence &amp; Dashboards:</strong> Power BI (KPI dashboards, dealer reporting)
-    <br>• <strong>Data Extraction &amp; Querying:</strong> SQL &amp; Python
-    <br>• <strong>Modeling &amp; Analytics:</strong> Advanced Excel (MOS Certified)
-    <br>• <strong>CRM &amp; Automation:</strong> HubSpot, CRM workflows &amp; database segmentation
-    <br>• <strong>Cloud:</strong> Microsoft Azure Fundamentals (AZ-900 Certified)`
-  },
-  {
-    keywords: ['iveco', 'dealer', 'dealership', 'commercial vehicles', 'current role'],
-    response: `At <strong>IVECO Group</strong> (Jun 2026 – Present), Marina drives <strong>Digital Marketing &amp; CRM</strong>:
-    <br><br>• Delivers hands-on CRM training across the commercial vehicle dealership network.
-    <br>• Audits customer databases to monitor data quality, hygiene, and compliance.
-    <br>• Builds and maintains interactive <strong>Power BI dashboards</strong> tracking commercial marketing KPIs.
-    <br>• Creates digital campaign content supporting brand visibility and customer retention.`
-  },
-  {
-    keywords: ['perth', 'australia', 'edith cowan', 'ecu', 'erasmus', 'western australia'],
-    response: `Marina completed an academic exchange in <strong>Perth, Western Australia (2025)</strong> through the <strong>Erasmus+ Exchange Scholarship</strong> at <strong>Edith Cowan University (ECU)</strong>.
-    <br><br>• <strong>Key Focus:</strong> High-stakes negotiation, international project management, and cross-cultural organizational leadership.
-    <br>• <strong>Language:</strong> Certified English C2 Mastery (TOEFL iBT).
-    <br>• She is currently based in <strong>Darwin, Northern Territory, Australia</strong>, with a global mindset connecting European and Australian markets.`
-  },
-  {
-    keywords: ['contact', 'email', 'linkedin', 'reach', 'message', 'hire', 'locate', 'location', 'darwin'],
-    response: `You can connect with Marina directly:
-    <br><br>• 📍 <strong>Location:</strong> Darwin, Northern Territory, Australia (ACST Timezone)
-    <br>• ✉️ <strong>Email:</strong> <a href="mailto:marinamatlop@gmail.com" style="color: var(--accent-pink); font-weight: 700;">marinamatlop@gmail.com</a>
-    <br>• 🔗 <strong>LinkedIn:</strong> <a href="https://www.linkedin.com/in/marina-mateos-369342293" target="_blank" rel="noopener" style="color: var(--accent-pink); font-weight: 700;">linkedin.com/in/marina-mateos-369342293</a>`
-  },
-  {
-    keywords: ['education', 'degree', 'study', 'university', 'esic', 'eude', 'bachelor'],
-    response: `Marina's verified academic qualifications:
-    <br><br>• <strong>Bachelor’s Degree in Marketing:</strong> ESIC University, Madrid (2022–2026)
-    <br>• <strong>Higher-Level Qualification in Data Science:</strong> ESIC University (2026)
-    <br>• <strong>Erasmus+ Exchange Scholarship:</strong> Edith Cowan University, Perth, Australia (2025)
-    <br>• <strong>Specialisation Diplomas:</strong> EUDE Business School (Digital Communication &amp; Social Media; Cybersecurity &amp; CX, 2026)`
-  },
-  {
-    keywords: ['languages', 'speak', 'english', 'spanish', 'french', 'portuguese', 'galician', 'polyglot'],
-    response: `Marina speaks <strong>5 languages</strong>:
-    <br><br>• <strong>Spanish:</strong> Native
-    <br>• <strong>Galician:</strong> Native
-    <br>• <strong>English:</strong> C2 Mastery (TOEFL iBT certified, studied in Australia)
-    <br>• <strong>Portuguese:</strong> B2 Independent
-    <br>• <strong>French:</strong> B1 Intermediate`
-  },
-  {
-    keywords: ['certifications', 'azure', 'az-900', 'microsoft', 'lvmh', 'toefl', 'mos'],
-    response: `Marina holds 4 verified certifications:
-    <br><br>• <strong>Microsoft Azure Fundamentals (AZ-900)</strong>
-    <br>• <strong>Microsoft Office Specialist Certificate</strong> (Advanced Excel)
-    <br>• <strong>Inside LVMH Branding Certificate</strong>
-    <br>• <strong>TOEFL iBT</strong> (English C2 Proficient)`
-  }
-];
-
-function initChatbot() {
-  const launcher = document.getElementById('chat-launcher-btn');
-  const chatWindow = document.getElementById('chat-window');
-  const chatCloseBtn = document.getElementById('chat-close-btn');
-  const chatResetBtn = document.getElementById('chat-reset-btn');
-  const chatForm = document.getElementById('chat-form');
-  const chatInput = document.getElementById('chat-input-field');
-  const messagesContainer = document.getElementById('chat-messages-container');
-  const typingIndicator = document.getElementById('chat-typing-indicator');
-  const heroChatBtn = document.getElementById('open-chat-hero-btn');
-  const chips = document.querySelectorAll('.chat-chip');
-
-  let isOpen = false;
-
-  function toggleChat(forceState) {
-    isOpen = typeof forceState === 'boolean' ? forceState : !isOpen;
-    if (isOpen) {
-      chatWindow.classList.add('open');
-      launcher.setAttribute('aria-expanded', 'true');
-      setTimeout(() => chatInput?.focus(), 200);
-    } else {
-      chatWindow.classList.remove('open');
-      launcher.setAttribute('aria-expanded', 'false');
-    }
-  }
-
-  launcher.addEventListener('click', () => toggleChat());
-  chatCloseBtn.addEventListener('click', () => toggleChat(false));
-  heroChatBtn?.addEventListener('click', (e) => {
-    e.preventDefault();
-    toggleChat(true);
-  });
-
-  // Clickable suggested question chips
-  chips.forEach(chip => {
-    chip.addEventListener('click', () => {
-      const query = chip.getAttribute('data-query');
-      if (query) {
-        handleUserMessage(query);
-      }
-    });
-  });
-
-  // Input submission
-  chatForm?.addEventListener('submit', (e) => {
-    e.preventDefault();
-    const message = chatInput.value.trim();
-    if (message) {
-      handleUserMessage(message);
-      chatInput.value = '';
-    }
-  });
-
-  // Reset conversation
-  chatResetBtn?.addEventListener('click', () => {
-    messagesContainer.innerHTML = `
-      <div class="chat-msg bot-msg">
-        <div class="msg-avatar">✦</div>
-        <div class="msg-bubble">
-          <p><strong>Hello! I'm Marina's portfolio assistant.</strong> 👋</p>
-          <p>I can answer any questions about her marketing experience at <strong>IVECO Group</strong>, <strong>AD Education</strong> and <strong>Carrefour</strong>, her degrees at <strong>ESIC</strong> and <strong>Edith Cowan University (Perth)</strong>, and her technical tools (<strong>Power BI, SQL &amp; Python</strong>).</p>
-          <p class="msg-sub">Click any suggestion above or type your question below!</p>
-          <span class="msg-time">Just now</span>
-        </div>
+    const bodyEl = document.getElementById("project-modal-body-content");
+    bodyEl.innerHTML = `
+      <p style="font-weight: 600; color: var(--accent-pink); margin-bottom: 0.75rem;">${item.company}</p>
+      <p style="margin-bottom: 1rem; line-height: 1.6;">${item.overview}</p>
+      <h4 style="font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.5rem;">Key Contributions &amp; Impact</h4>
+      <ul style="list-style: disc; padding-left: 1.25rem; margin-bottom: 1.25rem; line-height: 1.6;">
+        ${item.highlights.map((h) => `<li style="margin-bottom: 0.4rem;">${h}</li>`).join("")}
+      </ul>
+      <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+        ${item.tools.map((t) => `<span class="meta-tag">${t}</span>`).join("")}
       </div>
     `;
+
+    projectModal.classList.add("open");
+    projectModal.setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
+  };
+
+  const closeProjectModal = () => {
+    if (!projectModal) return;
+    projectModal.classList.remove("open");
+    projectModal.setAttribute("aria-hidden", "true");
+    document.body.style.overflow = "";
+  };
+
+  projectDetailBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const target = btn.getAttribute("data-project-target");
+      openProjectModal(target);
+    });
   });
 
-  function handleUserMessage(userText) {
-    appendMessage(userText, 'user');
+  if (projectModalBackdrop) projectModalBackdrop.addEventListener("click", closeProjectModal);
+  if (projectModalCloseBtn) projectModalCloseBtn.addEventListener("click", closeProjectModal);
+  if (projectModalDismissBtn) projectModalDismissBtn.addEventListener("click", closeProjectModal);
 
-    // Show typing indicator
-    typingIndicator.classList.add('active');
-    messagesContainer.scrollTop = messagesContainer.scrollHeight;
+  /* ------------------------------------------------------------------------
+     8. CV PREVIEW MODAL & TABS
+     ------------------------------------------------------------------------ */
+  const cvModal = document.getElementById("cv-modal");
+  const cvModalBackdrop = document.getElementById("cv-modal-close-backdrop");
+  const cvModalCloseBtn = document.getElementById("cv-modal-close-btn");
 
-    // Simulate natural thinking delay (500ms)
-    setTimeout(() => {
-      typingIndicator.classList.remove('active');
-      const botResponse = generateFactualAnswer(userText);
-      appendMessage(botResponse, 'bot');
-    }, 550);
+  const cvTriggerIds = [
+    "nav-preview-cv-btn",
+    "mobile-preview-cv-btn",
+    "hero-preview-cv-btn",
+    "banner-preview-cv-btn",
+    "contact-preview-cv-btn",
+    "footer-preview-cv-btn",
+  ];
+
+  const openCvModal = () => {
+    if (!cvModal) return;
+    closeMobileDrawer();
+    cvModal.classList.add("open");
+    cvModal.setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
+  };
+
+  const closeCvModal = () => {
+    if (!cvModal) return;
+    cvModal.classList.remove("open");
+    cvModal.setAttribute("aria-hidden", "true");
+    document.body.style.overflow = "";
+  };
+
+  cvTriggerIds.forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener("click", openCvModal);
+  });
+
+  if (cvModalBackdrop) cvModalBackdrop.addEventListener("click", closeCvModal);
+  if (cvModalCloseBtn) cvModalCloseBtn.addEventListener("click", closeCvModal);
+
+  const tabEmbedBtn = document.getElementById("tab-embed-btn");
+  const tabStructuredBtn = document.getElementById("tab-structured-btn");
+  const tabEmbedPanel = document.getElementById("tab-embed-panel");
+  const tabStructuredPanel = document.getElementById("tab-structured-panel");
+
+  if (tabEmbedBtn && tabStructuredBtn && tabEmbedPanel && tabStructuredPanel) {
+    tabEmbedBtn.addEventListener("click", () => {
+      tabEmbedBtn.classList.add("active");
+      tabStructuredBtn.classList.remove("active");
+      tabEmbedPanel.classList.add("active");
+      tabStructuredPanel.classList.remove("active");
+    });
+
+    tabStructuredBtn.addEventListener("click", () => {
+      tabStructuredBtn.classList.add("active");
+      tabEmbedBtn.classList.remove("active");
+      tabStructuredPanel.classList.add("active");
+      tabEmbedPanel.classList.remove("active");
+    });
   }
 
-  function appendMessage(htmlContent, sender) {
-    const msgDiv = document.createElement('div');
-    msgDiv.className = `chat-msg ${sender}-msg`;
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      closeCvModal();
+      closeProjectModal();
+      closeMobileDrawer();
+      closeChatWindow();
+    }
+  });
 
-    const now = new Date();
-    const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  /* ------------------------------------------------------------------------
+     9. TOAST NOTIFICATIONS, COPY EMAIL & CONTACT FORM
+     ------------------------------------------------------------------------ */
+  const showToast = (message) => {
+    const container = document.getElementById("toast-container");
+    if (!container) return;
+    const toast = document.createElement("div");
+    toast.className = "toast-item";
+    toast.textContent = message;
+    container.appendChild(toast);
+    requestAnimationFrame(() => toast.classList.add("show"));
+    setTimeout(() => {
+      toast.classList.remove("show");
+      setTimeout(() => toast.remove(), 300);
+    }, 3000);
+  };
 
-    if (sender === 'user') {
+  const copyEmailBtn = document.getElementById("copy-email-btn");
+  const copyBtnText = document.getElementById("copy-btn-text");
+  if (copyEmailBtn) {
+    copyEmailBtn.addEventListener("click", async () => {
+      const email = "marinamatlop@gmail.com";
+      try {
+        await navigator.clipboard.writeText(email);
+      } catch {
+        const temp = document.createElement("input");
+        temp.value = email;
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand("copy");
+        temp.remove();
+      }
+      if (copyBtnText) copyBtnText.textContent = "Copied!";
+      showToast("Email copied to clipboard: marinamatlop@gmail.com");
+      setTimeout(() => {
+        if (copyBtnText) copyBtnText.textContent = "Copy";
+      }, 2500);
+    });
+  }
+
+  const contactForm = document.getElementById("portfolio-contact-form");
+  if (contactForm) {
+    contactForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const nameInput = document.getElementById("contact-name");
+      const emailInput = document.getElementById("contact-email");
+      const subjectInput = document.getElementById("contact-subject");
+      const messageInput = document.getElementById("contact-message");
+      const feedbackEl = document.getElementById("form-feedback");
+
+      let isValid = true;
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+      const toggleError = (input, show) => {
+        const group = input.closest(".form-group");
+        if (!group) return;
+        if (show) {
+          group.classList.add("has-error");
+          isValid = false;
+        } else {
+          group.classList.remove("has-error");
+        }
+      };
+
+      toggleError(nameInput, !nameInput.value.trim());
+      toggleError(emailInput, !emailRegex.test(emailInput.value.trim()));
+      toggleError(subjectInput, !subjectInput.value.trim());
+      toggleError(messageInput, !messageInput.value.trim());
+
+      if (!isValid) return;
+
+      const mailSubject = encodeURIComponent(subjectInput.value.trim());
+      const mailBody = encodeURIComponent(
+        `Hi Marina,\n\n${messageInput.value.trim()}\n\nBest regards,\n${nameInput.value.trim()}\n(${emailInput.value.trim()})`
+      );
+
+      if (feedbackEl) {
+        feedbackEl.textContent = "Opening your email client with the prepared message...";
+        feedbackEl.classList.add("visible");
+      }
+      showToast("Drafting email to Marina...");
+
+      window.location.href = `mailto:marinamatlop@gmail.com?subject=${mailSubject}&body=${mailBody}`;
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     10. INTERACTIVE CV-GROUNDED CHATBOT ("ASK MARINA AI")
+     ------------------------------------------------------------------------ */
+  const chatLauncherBtn = document.getElementById("chat-launcher-btn");
+  const openChatHeroBtn = document.getElementById("open-chat-hero-btn");
+  const chatWindow = document.getElementById("chat-window");
+  const chatCloseBtn = document.getElementById("chat-close-btn");
+  const chatResetBtn = document.getElementById("chat-reset-btn");
+  const chatForm = document.getElementById("chat-form");
+  const chatInputField = document.getElementById("chat-input-field");
+  const chatMessagesContainer = document.getElementById("chat-messages-container");
+  const chatTypingIndicator = document.getElementById("chat-typing-indicator");
+  const chatChips = document.querySelectorAll(".chat-chip");
+
+  const openChatWindow = () => {
+    if (!chatWindow) return;
+    chatWindow.classList.add("open");
+    chatWindow.setAttribute("aria-hidden", "false");
+    if (chatLauncherBtn) chatLauncherBtn.setAttribute("aria-expanded", "true");
+    if (chatInputField) chatInputField.focus();
+  };
+
+  function closeChatWindow() {
+    if (!chatWindow) return;
+    chatWindow.classList.remove("open");
+    chatWindow.setAttribute("aria-hidden", "true");
+    if (chatLauncherBtn) chatLauncherBtn.setAttribute("aria-expanded", "false");
+  }
+
+  if (chatLauncherBtn) {
+    chatLauncherBtn.addEventListener("click", () => {
+      if (chatWindow && chatWindow.classList.contains("open")) {
+        closeChatWindow();
+      } else {
+        openChatWindow();
+      }
+    });
+  }
+  if (openChatHeroBtn) openChatHeroBtn.addEventListener("click", openChatWindow);
+  if (chatCloseBtn) chatCloseBtn.addEventListener("click", closeChatWindow);
+
+  const getBotReply = (query) => {
+    const q = query.toLowerCase();
+
+    if (q.includes("iveco") || q.includes("current") || q.includes("actual")) {
+      return "At <strong>IVECO Group</strong> (Jun 2026 – Present), Marina works in <strong>Digital Marketing &amp; CRM</strong>. She delivers CRM training across the dealership network, monitors customer data quality and compliance, and builds executive <strong>Power BI dashboards</strong> to track marketing KPIs.";
+    }
+    if (q.includes("perth") || q.includes("australia") || q.includes("erasmus") || q.includes("ecu")) {
+      return "In 2025, Marina completed an <strong>Erasmus+ Exchange Scholarship</strong> at <strong>Edith Cowan University (ECU) in Perth, Western Australia</strong>, studying Negotiation, Project Management, and Organisational Behaviour. She is currently based in <strong>Darwin, NT, Australia</strong>.";
+    }
+    if (q.includes("data") || q.includes("tool") || q.includes("power bi") || q.includes("sql") || q.includes("python")) {
+      return "Marina’s data &amp; BI toolkit includes <strong>Power BI</strong> (KPI dashboards at IVECO), <strong>SQL, Python, and Advanced Excel</strong> (applied at Carrefour Spain for dairy demand forecasting), plus <strong>HubSpot CRM</strong> and <strong>Microsoft Azure Fundamentals (AZ-900)</strong>.";
+    }
+    if (q.includes("experience") || q.includes("work") || q.includes("carrefour") || q.includes("ad education")) {
+      return "Marina has 5 industry roles: <strong>Digital Marketing &amp; CRM at IVECO Group</strong>, <strong>Marketing &amp; CRM Intern at AD Education</strong> (HubSpot &amp; cultural exhibitions), <strong>Category Manager Intern at Carrefour Spain</strong> (SQL/Python retail analytics), <strong>Freelance Content Creator</strong>, and <strong>Promotions Intern at LuzDosTres</strong>.";
+    }
+    if (q.includes("education") || q.includes("degree") || q.includes("study") || q.includes("esic") || q.includes("certif")) {
+      return "She holds a <strong>Bachelor’s Degree in Marketing</strong> and a <strong>Higher-Level Qualification in Data Science</strong> from <strong>ESIC University (Madrid)</strong>, an Erasmus+ exchange at <strong>Edith Cowan University (Perth)</strong>, EUDE diplomas in Digital Communication &amp; CX/Cybersecurity, plus <strong>Azure AZ-900, MOS, Inside LVMH, and TOEFL iBT</strong> certifications.";
+    }
+    if (q.includes("language") || q.includes("idioma") || q.includes("speak")) {
+      return "Marina speaks <strong>5 languages</strong>: <strong>Spanish</strong> (Native), <strong>Galician</strong> (Native), <strong>English</strong> (C2 / TOEFL iBT), <strong>Portuguese</strong> (B2), and <strong>French</strong> (B1).";
+    }
+    if (q.includes("contact") || q.includes("email") || q.includes("linkedin") || q.includes("reach")) {
+      return "You can reach Marina directly at <strong>marinamatlop@gmail.com</strong> or connect via LinkedIn at <strong>linkedin.com/in/marina-mateos-369342293</strong>. She is based in Darwin, NT (ACST).";
+    }
+    return "<strong>Marina Mateos</strong> is a Marketing &amp; CRM Specialist based in Darwin, NT, combining dealership CRM enablement and Power BI analytics at <strong>IVECO Group</strong> with dual qualifications in Marketing &amp; Data Science (ESIC) and international experience in Perth, Australia. Ask about her roles, tools, education, or contact details!";
+  };
+
+  const appendMessage = (html, isUser = false) => {
+    if (!chatMessagesContainer) return;
+    const msgDiv = document.createElement("div");
+    msgDiv.className = isUser ? "chat-msg user-msg" : "chat-msg bot-msg";
+
+    if (isUser) {
       msgDiv.innerHTML = `
         <div class="msg-bubble">
-          <p>${escapeHtml(userTextSanitized(htmlContent))}</p>
-          <span class="msg-time">${timeStr}</span>
+          <p>${html}</p>
+          <span class="msg-time">Just now</span>
         </div>
       `;
     } else {
       msgDiv.innerHTML = `
         <div class="msg-avatar">✦</div>
         <div class="msg-bubble">
-          <div>${htmlContent}</div>
-          <span class="msg-time">${timeStr}</span>
+          <p>${html}</p>
+          <span class="msg-time">Just now</span>
         </div>
       `;
     }
 
-    messagesContainer.appendChild(msgDiv);
-    messagesContainer.scrollTop = messagesContainer.scrollHeight;
-  }
+    chatMessagesContainer.appendChild(msgDiv);
+    chatMessagesContainer.scrollTop = chatMessagesContainer.scrollHeight;
+  };
 
-  function generateFactualAnswer(input) {
-    const cleanInput = input.toLowerCase();
+  const processUserQuery = (rawText) => {
+    const clean = rawText.trim();
+    if (!clean) return;
 
-    for (const entry of MARINA_KNOWLEDGE_BASE) {
-      for (const kw of entry.keywords) {
-        if (cleanInput.includes(kw)) {
-          return entry.response;
-        }
-      }
+    const escaped = clean.replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    appendMessage(escaped, true);
+
+    if (chatTypingIndicator) {
+      chatTypingIndicator.classList.add("visible");
+      chatTypingIndicator.setAttribute("aria-hidden", "false");
     }
 
-    // Strict guardrail: Do not hallucinate. Direct to Marina if not found in CV.
-    return `That specific question is not documented in Marina's official CV. 
-    <br><br>Marina would be delighted to answer your inquiry directly! Reach out via email at <a href="mailto:marinamatlop@gmail.com" style="color: var(--accent-pink); font-weight: 700;">marinamatlop@gmail.com</a> or connect on <a href="https://www.linkedin.com/in/marina-mateos-369342293" target="_blank" rel="noopener" style="color: var(--accent-pink); font-weight: 700;">LinkedIn</a>.`;
+    setTimeout(() => {
+      if (chatTypingIndicator) {
+        chatTypingIndicator.classList.remove("visible");
+        chatTypingIndicator.setAttribute("aria-hidden", "true");
+      }
+      appendMessage(getBotReply(clean), false);
+    }, 450);
+  };
+
+  if (chatForm) {
+    chatForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!chatInputField) return;
+      const val = chatInputField.value;
+      chatInputField.value = "";
+      processUserQuery(val);
+    });
   }
 
-  function escapeHtml(text) {
-    const div = document.createElement('div');
-    div.textContent = text;
-    return div.innerHTML;
-  }
-
-  function userTextSanitized(text) {
-    return text || '';
-  }
-}
-
-/* ==========================================================================
-   8. CONTACT FORM & CLIPBOARD COPY
-   ========================================================================== */
-function initContactForm() {
-  const form = document.getElementById('portfolio-contact-form');
-  const feedback = document.getElementById('form-feedback');
-  const copyBtn = document.getElementById('copy-email-btn');
-  const copyBtnText = document.getElementById('copy-btn-text');
-
-  copyBtn?.addEventListener('click', () => {
-    const email = 'marinamatlop@gmail.com';
-    navigator.clipboard.writeText(email).then(() => {
-      copyBtnText.textContent = 'Copied!';
-      showToast('Copied marinamatlop@gmail.com to clipboard');
-      setTimeout(() => {
-        copyBtnText.textContent = 'Copy';
-      }, 2500);
-    }).catch(() => {
-      showToast('Email: marinamatlop@gmail.com');
+  chatChips.forEach((chip) => {
+    chip.addEventListener("click", () => {
+      const q = chip.getAttribute("data-query");
+      if (q) processUserQuery(q);
     });
   });
 
-  form?.addEventListener('submit', (e) => {
-    e.preventDefault();
-
-    let isValid = true;
-    const nameInput = document.getElementById('contact-name');
-    const emailInput = document.getElementById('contact-email');
-    const subjectInput = document.getElementById('contact-subject');
-    const messageInput = document.getElementById('contact-message');
-
-    [nameInput, emailInput, subjectInput, messageInput].forEach(inp => {
-      inp.parentElement.classList.remove('has-error');
+  if (chatResetBtn && chatMessagesContainer) {
+    chatResetBtn.addEventListener("click", () => {
+      chatMessagesContainer.innerHTML = `
+        <div class="chat-msg bot-msg">
+          <div class="msg-avatar">✦</div>
+          <div class="msg-bubble">
+            <p><strong>Conversation reset!</strong> 👋 Ask me anything about Marina's CV, IVECO Group role, Perth exchange, or data analytics tools.</p>
+            <span class="msg-time">Just now</span>
+          </div>
+        </div>
+      `;
     });
-
-    if (!nameInput.value.trim()) {
-      nameInput.parentElement.classList.add('has-error');
-      isValid = false;
-    }
-
-    if (!emailInput.value.trim() || !validateEmail(emailInput.value)) {
-      emailInput.parentElement.classList.add('has-error');
-      isValid = false;
-    }
-
-    if (!subjectInput.value.trim()) {
-      subjectInput.parentElement.classList.add('has-error');
-      isValid = false;
-    }
-
-    if (!messageInput.value.trim()) {
-      messageInput.parentElement.classList.add('has-error');
-      isValid = false;
-    }
-
-    if (isValid) {
-      const subject = encodeURIComponent(`[Portfolio Inquiry] ${subjectInput.value.trim()}`);
-      const body = encodeURIComponent(
-        `Hi Marina,\n\n${messageInput.value.trim()}\n\nFrom: ${nameInput.value.trim()} (${emailInput.value.trim()})`
-      );
-
-      feedback.className = 'form-feedback-alert success';
-      feedback.textContent = 'Thank you! Opening your email client to send this message directly to marinamatlop@gmail.com...';
-      feedback.style.display = 'block';
-
-      setTimeout(() => {
-        window.location.href = `mailto:marinamatlop@gmail.com?subject=${subject}&body=${body}`;
-        form.reset();
-      }, 800);
-    }
-  });
-
-  function validateEmail(email) {
-    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
   }
-}
-
-function showToast(message) {
-  const container = document.getElementById('toast-container');
-  if (!container) return;
-
-  const toast = document.createElement('div');
-  toast.className = 'toast-item';
-  toast.innerHTML = `<span>✓</span><span>${message}</span>`;
-  container.appendChild(toast);
-
-  setTimeout(() => {
-    toast.style.opacity = '0';
-    toast.style.transition = 'opacity 0.4s ease';
-    setTimeout(() => toast.remove(), 400);
-  }, 2600);
-}
-
-/* ==========================================================================
-   9. DARWIN, NT LIVE LOCAL TIME CLOCK
-   ========================================================================== */
-function initDarwinTime() {
-  const darwinIndicator = document.getElementById('darwin-time-indicator');
-  const cardDarwinTime = document.getElementById('card-darwin-time');
-
-  function updateClock() {
-    try {
-      const now = new Date();
-      const options = {
-        timeZone: 'Australia/Darwin',
-        hour: '2-digit',
-        minute: '2-digit',
-        hour12: false
-      };
-      const formatter = new Intl.DateTimeFormat([], options);
-      const darwinTime = formatter.format(now);
-
-      if (darwinIndicator) {
-        darwinIndicator.textContent = `Darwin Time: ${darwinTime} (ACST)`;
-      }
-      if (cardDarwinTime) {
-        cardDarwinTime.textContent = `Darwin Local Time: ${darwinTime} (ACST)`;
-      }
-    } catch (e) {
-      if (darwinIndicator) darwinIndicator.textContent = 'Darwin, NT (ACST UTC+9:30)';
-    }
-  }
-
-  updateClock();
-  setInterval(updateClock, 30000);
-}
+});
