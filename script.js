@@ -723,3 +723,64 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 });
+
+/* ------------------------------------------------------------------------
+     11. CUSTOM SECTION-AWARE EMOJI CURSOR FOLLOWER
+     ------------------------------------------------------------------------ */
+  if (window.matchMedia("(pointer: fine)").matches) {
+    const cursorEl = document.createElement("div");
+    cursorEl.className = "custom-emoji-cursor";
+    cursorEl.setAttribute("aria-hidden", "true");
+    cursorEl.textContent = "🌸";
+    document.body.appendChild(cursorEl);
+
+    const sectionEmojis = {
+      hero: "🌸",
+      about: "✨",
+      experience: "💼",
+      projects: "📊",
+      skills: "🎯",
+      education: "🎓",
+      contact: "💌",
+    };
+
+    let currentEmoji = "🌸";
+
+    document.addEventListener("mousemove", (e) => {
+      cursorEl.style.transform = `translate3d(${e.clientX + 14}px, ${e.clientY + 14}px, 0)`;
+
+      const target = e.target;
+      if (!target || typeof target.closest !== "function") return;
+
+      const isInteractive = target.closest("a, button, input, textarea, .project-card");
+      cursorEl.classList.toggle("is-hovering", Boolean(isInteractive));
+
+      let nextEmoji = "🌸";
+
+      if (target.closest(".perth-pill, .edu-card-featured-perth")) {
+        nextEmoji = "🦘";
+      } else if (target.closest(".iveco-pill")) {
+        nextEmoji = "🚛";
+      } else if (target.closest("#chatbot-widget")) {
+        nextEmoji = "🤖";
+      } else {
+        const activeSection = target.closest("section[id]");
+        if (activeSection && sectionEmojis[activeSection.id]) {
+          nextEmoji = sectionEmojis[activeSection.id];
+        }
+      }
+
+      if (nextEmoji !== currentEmoji) {
+        currentEmoji = nextEmoji;
+        cursorEl.textContent = nextEmoji;
+      }
+    });
+
+    document.addEventListener("mouseleave", () => {
+      cursorEl.style.opacity = "0";
+    });
+
+    document.addEventListener("mouseenter", () => {
+      cursorEl.style.opacity = "1";
+    });
+  }
